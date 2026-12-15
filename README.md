@@ -2,17 +2,63 @@
 
 A one-page Steam profile designer. Pick a theme, hit randomize or have an AI write it, drop in your own pics and GIFs, and copy the result into your Steam profile.
 
+**Live site:** https://bunjo00.github.io/profile-forge/
+
 ## Features
-- 8 theme templates plus a randomizer
-- Customize the accent color, name font, avatar frame, glow and panel darkness, and show or hide sections
-- Animated effects: stars, snow, petals, embers, rain, bubbles, code rain
+- 8 built-in themes, a randomizer, and a theme maker for your own
+- Customize the accent color, font, avatar frame, glow and panel darkness, and show or hide sections
+- Animated effects, plus an effect maker (shapes, emoji or your own image; fall, rise, drift or twinkle)
+- Add fonts by Google Fonts name or by uploading a font file
 - Upload an avatar, background and artwork (GIFs animate in the preview, and nothing gets uploaded anywhere)
 - Copy-ready Summary and Info Box text using Steam's formatting tags
 - **Use any AI**: copies a prompt for ChatGPT, Gemini or any other AI, then you paste its answer back
-- Long artwork cutter: splits a wide picture into the 506 px and 100 px showcase pieces
-- Make your own themes (colors, font, effect, background picture or GIF)
-- Setup codes to save and share a look, including your themes
+- Long artwork cutter for the 506 px and 100 px showcase pieces
+- Add-on packs and setup codes to back up and share everything
+
+## Files
+| File | What it is |
+|---|---|
+| `index.html` | The whole site. No build step. |
+| `addons.json` | Optional. Fonts, effects and themes that load for everyone who visits. Edit it on GitHub to add your own. |
+
+## Adding things for everyone (`addons.json`)
+Anything in `addons.json` shows up for every visitor, marked "site". Packs saved from the site with **Add-ons → Add-on packs → Save my pack** use the same format, so you can paste a saved pack's contents straight in.
+
+```json
+{
+  "fonts":   [ { "name": "Bungee" } ],
+  "effects": [ { "id": "hearts", "name": "Floating hearts", "shape": "text", "text": "♥ ♡",
+                 "motion": "rise", "count": 40, "speed": 0.8, "size": 7, "sway": 1.2,
+                 "useAcc": true, "glow": true } ],
+  "themes":  [ { "n": "Candy Arcade", "f": "Bungee", "a": "#ff6ad5", "t": "#fff6fd",
+                 "pan": "#2a0f3a", "c1": "#5b2a86", "c2": "#1a0b2e", "fx": "x:hearts",
+                 "art": "♥ ─── PLAYER ONE ─── ♥", "dv": "· · · · · ·",
+                 "tags": ["sweet tooth, sharp aim"] } ]
+}
+```
+
+**Fonts:** `name` is any Google Fonts family name. Uploaded font files are stored as `data` (saved packs include them).
+
+**Effects:**
+- `shape`: `dot`, `ring`, `petal`, `line`, `text` or `image`
+- `motion`: `fall`, `rise`, `drift` or `twinkle`
+- `text`: the symbols to use, separated by spaces (for the `text` shape)
+- `count` (amount), `speed`, `size` and `sway`: numbers
+- `useAcc`: use the theme's accent color; set it to `false` and set `color` to pick your own
+- `glow`: `true` or `false`
+
+**Themes:**
+- `n`: the theme name
+- `f`: the font
+- `a`: the accent color
+- `t`: the text color
+- `pan`: the panel color
+- `c1` and `c2`: the top and bottom background colors
+- `fx`: a built-in effect (`stars`, `snow`, `petals`, `embers`, `rain`, `bubbles`, `matrix`, `none`), or `x:` followed by the `id` of one of your effects
+- `art`: the header decoration
+- `dv`: the divider line
+- `tags`: taglines for the randomizer
 
 ## Run it
-It's a single `index.html` with no build step. Open it in a browser, or host it with GitHub Pages:
-Settings → Pages → Source: *Deploy from a branch* → `main` / `(root)`.
+Open `index.html` in a browser, or host it with GitHub Pages: Settings → Pages → Deploy from a branch → `main` / `(root)`.
+`addons.json` only loads when the site is hosted, not when you open the file directly.

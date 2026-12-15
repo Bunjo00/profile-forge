@@ -78,6 +78,15 @@ input[type=range]{width:100%;accent-color:var(--acc);height:28px}
 #mk[open] summary{border-color:var(--acc);color:var(--acc)}
 .mkf{border-top:1px solid var(--line);margin-top:12px;padding-top:4px}
 .tpl small{display:block;font:500 11px Inter;opacity:.8}
+.ad summary{display:flex;align-items:center;justify-content:center;margin-top:10px;list-style:none}
+.ad summary::-webkit-details-marker{display:none}
+.ad[open] summary{border-color:var(--acc);color:var(--acc)}
+#adList{display:grid;gap:6px;margin-top:12px}
+.ai{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:4px 4px 4px 12px;font-size:14px}
+.ai span{flex:1;overflow-wrap:anywhere}
+.ai small{color:var(--dim)}
+.ai button{min-height:40px;padding:0 10px;border:0;background:none;color:var(--dim);border-radius:8px}
+.ai button:hover{color:var(--acc)}
 </style>
 <main>
 <div class="side">
@@ -126,6 +135,63 @@ input[type=range]{width:100%;accent-color:var(--acc);height:28px}
     <label for="cTag">Tagline (leave blank to auto-write)</label><input type="text" id="cTag" maxlength="60" placeholder="e.g. running on coffee and ping">
     <label>Show sections</label>
     <div class="chips" id="cShow"></div>
+  </section>
+
+  <section class="card">
+    <h2>Add-ons</h2>
+    <p class="note" style="margin-top:0">Add your own fonts and effects. They show up in every font and effect menu, and in the theme maker.</p>
+
+    <details class="ad"><summary class="btn">+ Add a font</summary>
+      <div class="mkf">
+        <label for="aFontG">Google Font name</label>
+        <div class="row"><input type="text" id="aFontG" placeholder="e.g. Bungee" style="flex:1"><button class="btn" id="aFontGB">Add</button></div>
+        <p class="note">Pick any name from fonts.google.com</p>
+        <label for="aFontN">Or upload a font file (.ttf .otf .woff .woff2)</label>
+        <div class="row"><input type="text" id="aFontN" placeholder="Name it" style="flex:1"><button class="btn" id="aFontFB">Upload</button><input type="file" id="aFontF" accept=".ttf,.otf,.woff,.woff2" hidden></div>
+        <p class="note" id="aFontNote" aria-live="polite"></p>
+      </div>
+    </details>
+
+    <details class="ad" id="adFx"><summary class="btn">+ Make an effect</summary>
+      <div class="mkf">
+        <label for="eName">Effect name</label><input type="text" id="eName" maxlength="24" placeholder="e.g. Hearts">
+        <div class="grid2">
+          <div><label for="eShape">Shape</label><select id="eShape"><option value="dot">Dots</option><option value="ring">Rings</option><option value="petal">Petals</option><option value="line">Streaks</option><option value="text">Emoji or symbols</option><option value="image">Your image</option></select></div>
+          <div><label for="eMotion">Motion</label><select id="eMotion"><option value="fall">Fall</option><option value="rise">Rise</option><option value="drift">Drift sideways</option><option value="twinkle">Twinkle in place</option></select></div>
+        </div>
+        <div id="eTextW"><label for="eText">Symbols (space between each)</label><input type="text" id="eText" value="♥ ♡ ✦"></div>
+        <div id="eImgW" class="drop"><div class="th" id="eTh"></div><span style="font-size:14px" id="eImgN">No image</span><input type="file" id="eImg" accept="image/*"><button class="pick" id="eImgB">Add</button></div>
+        <label for="eCount">Amount</label><input type="range" id="eCount" min="5" max="250" value="60">
+        <label for="eSpeed">Speed</label><input type="range" id="eSpeed" min="0.1" max="6" step="0.1" value="1">
+        <label for="eSize">Size</label><input type="range" id="eSize" min="1" max="30" value="5">
+        <label for="eSway">Sway</label><input type="range" id="eSway" min="0" max="4" step="0.1" value="1">
+        <div class="grid2" style="align-items:end">
+          <div><label for="eColor">Color</label><input type="color" id="eColor" value="#ffffff"></div>
+          <div class="row" style="min-height:44px"><input type="checkbox" id="eAcc" checked style="width:20px;height:20px"><label for="eAcc">Use accent</label></div>
+        </div>
+        <div class="row" style="margin-top:8px"><input type="checkbox" id="eGlow" style="width:20px;height:20px"><label for="eGlow">Glow</label></div>
+        <div class="row" style="margin-top:12px">
+          <button class="btn pri" id="eSave">Save effect</button>
+          <button class="btn" id="eCancel">Close</button>
+        </div>
+        <p class="note" id="eNote" aria-live="polite">The preview shows your effect while you edit.</p>
+      </div>
+    </details>
+
+    <details class="ad"><summary class="btn">Add-on packs</summary>
+      <div class="mkf">
+        <p class="note">A pack is one file with your fonts, effects and themes. Save it to back up or share; load one to add everything in it.</p>
+        <div class="row" style="margin-top:8px">
+          <button class="btn" id="pkSave">Save my pack</button>
+          <button class="btn" id="pkLoadB">Load a pack</button>
+          <input type="file" id="pkLoad" accept=".json,application/json" hidden>
+        </div>
+        <p class="note">Hosting the site yourself? Anything in an <code>addons.json</code> file next to the page loads for everyone automatically.</p>
+        <p class="note" id="pkNote" aria-live="polite"></p>
+      </div>
+    </details>
+
+    <div id="adList"></div>
   </section>
 
   <section class="card">
@@ -353,20 +419,39 @@ const grad=(a,b)=>`linear-gradient(170deg,${a},${b})`;
 function bgOf(c){return c.img?`url("${c.img}") center top/cover no-repeat, ${grad(c.c1,c.c2)}`:grad(c.c1,c.c2)}
 function toT(c){return {n:c.n,f:c.f,a:c.a,t:c.t,p:c.pan+"cc",c1:c.c1,c2:c.c2,img:c.img||null,bg:bgOf(c),fx:c.fx,art:[c.art||"✦ ─── ✦ ─── ✦"],dv:c.dv||"────────────",tags:c.tags&&c.tags.length?c.tags:["just vibing"],custom:true}}
 function fromT(t){return {n:t.n,f:t.f,a:t.a,t:t.t,pan:t.p.slice(0,7),c1:t.c1,c2:t.c2,img:t.img,fx:t.fx,art:t.art[0],dv:t.dv,tags:t.tags}}
-function saveCustoms(){const list=T.slice(NB).map(fromT);try{localStorage.setItem("pf_custom",JSON.stringify(list));return true}catch(e){try{localStorage.setItem("pf_custom",JSON.stringify(list.map(c=>({...c,img:null}))))}catch(x){}return false}}
+function saveCustoms(){const list=T.slice(NB).filter(t=>!t.site).map(fromT);try{localStorage.setItem("pf_custom",JSON.stringify(list));return true}catch(e){try{localStorage.setItem("pf_custom",JSON.stringify(list.map(c=>({...c,img:null}))))}catch(x){}return false}}
 try{(JSON.parse(store.get("pf_custom")||"[]")||[]).forEach(c=>{if(c&&c.n)T.push(toT(c))})}catch(e){}
 function renderTpls(){
- $("tpls").innerHTML=T.map((t,i)=>`<button class="tpl" data-i="${i}" aria-pressed="${i===ti}" style="font-family:'${t.f}',sans-serif">${esc(t.n)}${t.custom?"<small>your theme</small>":""}</button>`).join("");
- document.querySelectorAll(".tpl").forEach((b,i)=>b.style.background=T[i].bg);
+ $("tpls").innerHTML=T.map((t,i)=>`<button class="tpl" data-i="${i}" aria-pressed="${i===ti}">${esc(t.n)}${t.custom?`<small>${t.site?"site theme":"your theme"}</small>`:""}</button>`).join("");
+ document.querySelectorAll(".tpl").forEach((b,i)=>{b.style.background=T[i].bg;b.style.fontFamily=`'${T[i].f}',sans-serif`});
 }
 renderTpls();
 const FXN={auto:"Template default",none:"None",stars:"Twinkling stars",snow:"Snow",petals:"Petals",embers:"Rising embers",rain:"Rain",bubbles:"Bubbles",matrix:"Code rain"};
-const FONTS=[...new Set(T.map(t=>t.f)),"Chakra Petch"];
+/* add-on registry: fonts + effects (themes live in T) */
+const BASEF=[...new Set(T.map(t=>t.f)),"Chakra Petch"];
+const AD={fonts:[],effects:[]};
+try{const a=JSON.parse(store.get("pf_addons")||"null");if(a){AD.fonts=Array.isArray(a.fonts)?a.fonts:[];AD.effects=Array.isArray(a.effects)?a.effects:[]}}catch(e){}
+const okName=s=>typeof s==="string"&&/^[\w \-]{1,40}$/.test(s.trim());
+const allFonts=()=>[...BASEF,...AD.fonts.map(f=>f.name).filter(n=>!BASEF.includes(n))];
+function saveAddons(){const pick=x=>x.filter(i=>!i.site);try{localStorage.setItem("pf_addons",JSON.stringify({fonts:pick(AD.fonts),effects:pick(AD.effects)}));return true}catch(e){try{localStorage.setItem("pf_addons",JSON.stringify({fonts:pick(AD.fonts).filter(f=>!f.data),effects:pick(AD.effects).map(e=>({...e,img:null}))}))}catch(x){}return false}}
+function loadFont(f){
+ if(f.data){try{const ff=new FontFace(f.name,`url(${f.data})`);ff.load().then(x=>document.fonts.add(x)).catch(()=>{})}catch(e){}return}
+ const l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family="+encodeURIComponent(f.name.trim()).replace(/%20/g,"+")+":wght@400;700&display=swap";document.head.appendChild(l);
+}
+AD.fonts.forEach(loadFont);
+function fillSelects(){
+ const fo=allFonts().map(f=>`<option value="${esc(f)}">${esc(f)}</option>`).join("");
+ const fx=Object.entries(FXN).filter(([k])=>k!=="auto").map(([k,v])=>`<option value="${k}">${v}</option>`).join("")+AD.effects.map(e=>`<option value="x:${esc(e.id)}">${esc(e.name)} (add-on)</option>`).join("");
+ const keep=["cFont","mFont","cFx","mFx"].map(id=>[id,$(id).value]);
+ $("cFont").innerHTML=`<option value="">Template default</option>`+fo;$("mFont").innerHTML=fo;
+ $("cFx").innerHTML=`<option value="auto">Template default</option>`+fx;$("mFx").innerHTML=fx;
+ keep.forEach(([id,v])=>{if(v&&[...$(id).options].some(o=>o.value===v))$(id).value=v});
+ if(typeof renderAdList==="function")renderAdList();
+}
 const SECS=[["art","Artwork"],["info","Info box"],["stats","Stats"],["fav","Favorites"]];
 const DEF={acc:null,font:null,fx:"auto",frame:"spin",glow:18,pan:80,tag:"",show:{art:true,info:true,stats:true,fav:true}};
 let cfg=JSON.parse(JSON.stringify(DEF));
-$("cFont").innerHTML=`<option value="">Template default</option>`+FONTS.map(f=>`<option value="${f}" style="font-family:'${f}'">${f}</option>`).join("");
-$("cFx").innerHTML=Object.entries(FXN).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");
+fillSelects();
 $("cShow").innerHTML=SECS.map(([k,l])=>`<button data-s="${k}" aria-pressed="true">${l}</button>`).join("");
 $("cShow").addEventListener("click",e=>{const k=e.target.dataset.s;if(!k)return;cfg.show[k]=!cfg.show[k];render()});
 $("cAcc").addEventListener("input",e=>{cfg.acc=e.target.value;render()});
@@ -381,8 +466,6 @@ $("tpls").addEventListener("click",e=>{const b=e.target.closest(".tpl");if(!b)re
 
 /* theme maker */
 let mImg=null;
-$("mFont").innerHTML=FONTS.map(f=>`<option value="${f}">${f}</option>`).join("");
-$("mFx").innerHTML=Object.entries(FXN).filter(([k])=>k!=="auto").map(([k,v])=>`<option value="${k}">${v}</option>`).join("");
 const hex6=c=>/^#[0-9a-f]{6}/i.test(c)?c.slice(0,7):"#000000";
 function mkFill(){
  const t=T[ti],m=t.bg.match(/#[0-9a-f]{6}/gi)||["#111111","#000000"];
@@ -427,10 +510,35 @@ function mk(k,init){const R=Math.random;const p={x:R()*W,y:init?R()*H:(k==="embe
  if(k==="bubbles"){p.r=R()*6+2;p.v=R()*.6+.2}
  if(k==="matrix"){p.x=Math.floor(R()*W/14)*14;p.v=R()*2+1.5;p.ch=[]}
  return p}
-function fxSet(k,c){fxC=c;if(k===fxK&&parts.length)return;fxK=k;fxSize();const n={none:0,stars:90,snow:110,petals:40,embers:70,rain:120,bubbles:40,matrix:45}[k]||0;parts=Array.from({length:n},()=>mk(k,true));cancelAnimationFrame(raf);if(RM){draw(0);return}if(n)loop();else cx.clearRect(0,0,W,H)}
+/* add-on effects: one generic engine driven by settings */
+let draftFx=null;const imgCache={};
+function effOf(k){if(typeof k!=="string"||!k.startsWith("x:"))return null;if(k==="x:__draft")return draftFx;return AD.effects.find(e=>"x:"+e.id===k)||null}
+function imgOf(e){if(!e.img)return null;if(!imgCache[e.img]){const im=new Image();im.src=e.img;imgCache[e.img]=im}return imgCache[e.img]}
+function mkX(e,init){const R=Math.random,sp=+e.speed||1,m=e.motion,p={s:R(),x:R()*W,y:R()*H,r:(+e.size||4)*(.5+R()*.7),rot:R()*6,vr:(R()-.5)*.05,ph:R()*6,vx:0,vy:0};
+ if(m==="fall")p.vy=sp*(.5+R());if(m==="rise")p.vy=-sp*(.5+R());if(m==="drift")p.vx=sp*(.5+R());
+ if(!init){if(m==="fall")p.y=-30;if(m==="rise")p.y=H+30;if(m==="drift")p.x=-30}
+ const ch=String(e.text||"✦").split(/\s+/).filter(Boolean);p.ch=ch[Math.floor(R()*ch.length)]||"✦";return p}
+function drawX(e,p,t){
+ const sw=(+e.sway||0)*.6,m=e.motion,wob=Math.sin(t/1000+p.s*9)*sw;
+ p.x+=p.vx+(m==="drift"?0:wob);p.y+=p.vy+(m==="drift"?wob:0);p.rot+=p.vr;
+ const c=e.useAcc!==false?fxC:(e.color||"#ffffff");cx.fillStyle=cx.strokeStyle=c;
+ cx.globalAlpha=m==="twinkle"?.25+.75*Math.abs(Math.sin(t/900+p.ph)):.85;
+ if(e.glow){cx.shadowColor=c;cx.shadowBlur=10}
+ const r=p.r;cx.save();cx.translate(p.x,p.y);if(e.shape!=="line")cx.rotate(e.shape==="text"||e.shape==="image"?Math.sin(p.rot)*.4:p.rot);
+ if(e.shape==="ring"){cx.lineWidth=1.2;cx.beginPath();cx.arc(0,0,r,0,7);cx.stroke()}
+ else if(e.shape==="petal"){cx.beginPath();cx.ellipse(0,0,r,r*.55,0,0,7);cx.fill()}
+ else if(e.shape==="line"){const d=Math.hypot(p.vx,p.vy);if(d){cx.lineWidth=1.2;cx.beginPath();cx.moveTo(0,0);cx.lineTo(-p.vx/d*r*4,-p.vy/d*r*4);cx.stroke()}else{cx.beginPath();cx.arc(0,0,r*.4,0,7);cx.fill()}}
+ else if(e.shape==="text"){cx.font=`${Math.round(r*2.4)}px sans-serif`;cx.textAlign="center";cx.textBaseline="middle";cx.fillText(p.ch,0,0)}
+ else if(e.shape==="image"){const im=imgOf(e);if(im&&im.complete&&im.naturalWidth){const w=r*4;cx.drawImage(im,-w/2,-w/2,w,w*im.naturalHeight/im.naturalWidth)}}
+ else{cx.beginPath();cx.arc(0,0,r,0,7);cx.fill()}
+ cx.restore();cx.shadowBlur=0;
+ return (m==="fall"&&p.y>H+40)||(m==="rise"&&p.y<-40)||(m==="drift"&&p.x>W+40)}
+
+function fxSet(k,c,force){fxC=c;if(!force&&k===fxK&&parts.length)return;fxK=k;fxSize();const e=effOf(k);const n=e?Math.min(300,Math.max(1,+e.count||40)):({none:0,stars:90,snow:110,petals:40,embers:70,rain:120,bubbles:40,matrix:45}[k]||0);parts=Array.from({length:n},()=>e?mkX(e,true):mk(k,true));cancelAnimationFrame(raf);if(RM){draw(0);return}if(n)loop();else cx.clearRect(0,0,W,H)}
 function loop(t){draw(t||0);raf=requestAnimationFrame(loop)}
 function draw(t){
  cx.clearRect(0,0,W,H);const k=fxK;
+ const ex=effOf(k);if(ex){for(let i=0;i<parts.length;i++)if(drawX(ex,parts[i],t))parts[i]=mkX(ex,false);cx.globalAlpha=1;return}
  for(let i=0;i<parts.length;i++){const p=parts[i];
   if(k==="stars"){cx.globalAlpha=.35+.65*Math.abs(Math.sin(t/900+p.ph));cx.fillStyle=i%5?"#fff":fxC;cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.fill();continue}
   if(k==="snow"){p.y+=p.v;p.x+=Math.sin(t/1500+p.s*9)*.4;cx.globalAlpha=.85;cx.fillStyle="#fff";cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.fill()}
@@ -480,7 +588,7 @@ function render(){
   [$("pvA1"),$("pvA2")].forEach(d=>d.style.minHeight="");fitArt(a)}
  else{$("pvA1").style.background=`linear-gradient(160deg,${t.a}55,#0006),${t.bg}`;$("pvA2").style.background=`linear-gradient(200deg,${t.a}55,#0006)`;$("pvA1").style.height=$("pvA2").style.height=""}
  ["name","games","vibe","level"].forEach(k=>store.set("pf_"+k,$(k).value));
- store.set("pf_t",ti);store.set("pf_sum",$("outSum").value);store.set("pf_info",$("outInfo").value);store.set("pf_tag",st.tag);
+ store.set("pf_t",ti);store.set("pf_tn",T[ti].n);store.set("pf_sum",$("outSum").value);store.set("pf_info",$("outInfo").value);store.set("pf_tag",st.tag);
 }
 function fitArt(url){const im=new Image();im.onload=()=>{const w=$("pvA1").clientWidth;const h=Math.round(w*614/506*im.height/im.width);$("pvA1").style.height=$("pvA2").style.height=h+"px"};im.src=url}
 
@@ -492,7 +600,7 @@ new ResizeObserver(()=>{if(media.artwork)fitArt(media.artwork)}).observe($("pv")
 
 /* restore */
 ["name","games","vibe","level"].forEach(k=>{const v=store.get("pf_"+k);if(v!==null)$(k).value=v});
-const st0=store.get("pf_t");if(st0!==null&&T[+st0])ti=+st0;
+const wantTn=store.get("pf_tn");const st0=store.get("pf_t");if(st0!==null&&T[+st0])ti=+st0;
 try{const c=JSON.parse(store.get("pf_cfg")||"null");if(c)cfg=Object.assign(JSON.parse(JSON.stringify(DEF)),c,{show:Object.assign({},DEF.show,c.show)})}catch(e){}
 if(store.get("pf_info")){st.sum=store.get("pf_sum")||"";st.info=store.get("pf_info");st.tag=store.get("pf_tag")||T[ti].tags[0];$("outSum").value=st.sum;$("outInfo").value=st.info}else genText();
 syncCtl();render();
@@ -501,12 +609,13 @@ syncCtl();render();
 function enc(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o))))}
 function dec(s){return JSON.parse(decodeURIComponent(escape(atob(s.trim()))))}
 $("cfgCopy").onclick=async()=>{
- const code="PF1:"+enc({t:ti,tn:T[ti].n,customs:T.slice(NB).map(t=>({...fromT(t),img:null})),cfg,name:$("name").value,games:$("games").value,vibe:$("vibe").value,level:$("level").value,sum:$("outSum").value,info:$("outInfo").value,tag:st.tag});
+ const code="PF1:"+enc({t:ti,tn:T[ti].n,customs:T.slice(NB).filter(t=>!t.site).map(t=>({...fromT(t),img:null})),addons:{fonts:AD.fonts.filter(f=>!f.data&&!f.site).map(f=>({name:f.name})),effects:AD.effects.filter(e=>!e.site).map(({site,...e})=>({...e,img:null}))},cfg,name:$("name").value,games:$("games").value,vibe:$("vibe").value,level:$("level").value,sum:$("outSum").value,info:$("outInfo").value,tag:st.tag});
  $("cfgBox").value=code;
  try{await navigator.clipboard.writeText(code);$("cfgNote").textContent="Setup code copied."}catch(e){$("cfgBox").select();$("cfgNote").textContent="Code is in the box above. Copy it from there."}
 };
 $("cfgLoad").onclick=()=>{
  try{const s=$("cfgBox").value.trim();const o=dec(s.replace(/^PF1:/,""));
+  if(o.addons)mergePack(o.addons,false);
   (o.customs||[]).forEach(c=>{if(!c||!c.n)return;const j=T.findIndex((t,i)=>i>=NB&&t.n===c.n);const nt=toT(c);if(j>=0){if(T[j].img&&!nt.img){nt.img=T[j].img;nt.bg=bgOf({...c,img:nt.img})}T[j]=nt}else T.push(nt)});
   saveCustoms();const k=T.findIndex(t=>t.n===o.tn);ti=k>=0?k:(T[+o.t]?+o.t:0);renderTpls();cfg=Object.assign(JSON.parse(JSON.stringify(DEF)),o.cfg||{},{show:Object.assign({},DEF.show,(o.cfg||{}).show)});
   ["name","games","vibe","level"].forEach(k=>{if(o[k]!=null)$(k).value=String(o[k])});
@@ -530,11 +639,59 @@ function cut(){
 $("cutUse").onclick=()=>{if(cutUrl){media.artwork=cutUrl;$("th_artwork").style.backgroundImage=`url("${cutUrl}")`;render();$("pv").scrollIntoView({behavior:"smooth"})}};
 
 let dls=null;
-async function save(id,name){
- const blob=await new Promise(r=>$(id).toBlob(r,"image/png"));
- if(!dls){const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);$("cutNote").textContent=name+" downloaded.";return}
- try{await dls.save({filename:name,data:blob});$("cutNote").textContent=name+" saved."}catch(e){$("cutNote").textContent="Save was cancelled or blocked. You can right-click the preview pieces and save them instead."}
+async function saveFile(name,blob,note){
+ if(!dls){const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);note.textContent=name+" downloaded.";return}
+ try{await dls.save({filename:name,data:blob});note.textContent=name+" saved."}catch(e){note.textContent="Save was cancelled or blocked."}
 }
+async function save(id,name){const blob=await new Promise(r=>$(id).toBlob(r,"image/png"));saveFile(name,blob,$("cutNote"))}
+
+/* add-ons UI */
+function renderAdList(){
+ const rows=[...AD.fonts.map((f,i)=>`<div class="ai"><span><small>Font</small> · <b style="font-family:'${esc(f.name)}',sans-serif">${esc(f.name)}</b>${f.site?" <small>(site)</small>":""}</span>${f.site?"":`<button data-rf="${i}" aria-label="Remove font ${esc(f.name)}">Remove</button>`}</div>`),
+  ...AD.effects.map((e,i)=>`<div class="ai"><span><small>Effect</small> · <b>${esc(e.name)}</b>${e.site?" <small>(site)</small>":""}</span><button data-ue="${i}">Use</button>${e.site?"":`<button data-ee="${i}">Edit</button><button data-re="${i}" aria-label="Remove effect ${esc(e.name)}">Remove</button>`}</div>`)];
+ $("adList").innerHTML=rows.join("");
+}
+renderAdList();
+$("adList").addEventListener("click",ev=>{
+ const d=ev.target.dataset;
+ if(d.rf){AD.fonts.splice(+d.rf,1);saveAddons();fillSelects()}
+ if(d.re){const id="x:"+AD.effects[+d.re].id;AD.effects.splice(+d.re,1);if(cfg.fx===id)cfg.fx="auto";saveAddons();fillSelects();syncCtl();fxK="";render()}
+ if(d.ue){cfg.fx="x:"+AD.effects[+d.ue].id;syncCtl();fxK="";render()}
+ if(d.ee){edId=AD.effects[+d.ee].id;eFill(AD.effects[+d.ee]);$("adFx").open=true;$("adFx").scrollIntoView({behavior:"smooth",block:"nearest"})}
+});
+function addFont(f,note){
+ if(!okName(f.name)){note.textContent="Use letters, numbers, spaces or dashes for the name.";return false}
+ f.name=f.name.trim();const j=AD.fonts.findIndex(x=>x.name.toLowerCase()===f.name.toLowerCase());
+ if(j>=0){if(AD.fonts[j].site||!f.data){note.textContent=f.name+" is already added.";return false}AD.fonts[j]=f}else AD.fonts.push(f);
+ loadFont(f);const ok=saveAddons();fillSelects();note.textContent=f.name+" added. Pick it in any font menu."+(ok?"":" (Too big to remember after closing the page.)");return true}
+$("aFontGB").onclick=()=>{if(addFont({name:$("aFontG").value},$("aFontNote")))$("aFontG").value=""};
+$("aFontFB").onclick=()=>{if(!okName($("aFontN").value)){$("aFontNote").textContent="Type a name for the font first.";return}$("aFontF").click()};
+$("aFontF").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{if(addFont({name:$("aFontN").value,data:r.result},$("aFontNote")))$("aFontN").value=""};r.readAsDataURL(f);e.target.value=""};
+
+let edId=null,eImgData=null;
+function eRead(){return {id:edId||("fx"+Date.now().toString(36)),name:$("eName").value.trim()||"My effect",shape:$("eShape").value,motion:$("eMotion").value,text:$("eText").value,img:eImgData,count:+$("eCount").value,speed:+$("eSpeed").value,size:+$("eSize").value,sway:+$("eSway").value,color:$("eColor").value,useAcc:$("eAcc").checked,glow:$("eGlow").checked}}
+function eFill(e){$("eName").value=e.name||"";$("eShape").value=e.shape||"dot";$("eMotion").value=e.motion||"fall";$("eText").value=e.text||"♥ ♡ ✦";eImgData=e.img||null;$("eTh").style.backgroundImage=eImgData?`url("${eImgData}")`:"";$("eImgN").textContent=eImgData?"Image added":"No image";$("eCount").value=e.count||60;$("eSpeed").value=e.speed||1;$("eSize").value=e.size||5;$("eSway").value=e.sway??1;$("eColor").value=e.color||"#ffffff";$("eAcc").checked=e.useAcc!==false;$("eGlow").checked=!!e.glow;$("eSave").textContent=edId?"Update effect":"Save effect";eShow();eDraft()}
+function eShow(){$("eTextW").style.display=$("eShape").value==="text"?"":"none";$("eImgW").style.display=$("eShape").value==="image"?"":"none"}
+function eDraft(){draftFx=eRead();fxSet("x:__draft",cfg.acc||T[ti].a,true)}
+$("adFx").addEventListener("input",()=>{eShow();eDraft()});
+$("adFx").addEventListener("toggle",()=>{if($("adFx").open){if(!edId&&!$("eName").value)eFill({});else eDraft()}else{edId=null;draftFx=null;$("eName").value="";fxK="";render()}});
+$("eImgB").onclick=()=>$("eImg").click();
+$("eImg").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{eImgData=r.result;$("eTh").style.backgroundImage=`url("${eImgData}")`;$("eImgN").textContent=f.name;eDraft()};r.readAsDataURL(f);e.target.value=""};
+$("eSave").onclick=()=>{const e=eRead();const j=AD.effects.findIndex(x=>x.id===e.id);if(j>=0)AD.effects[j]=e;else AD.effects.push(e);const ok=saveAddons();cfg.fx="x:"+e.id;fillSelects();syncCtl();$("eNote").textContent=`"${e.name}" saved and turned on.`+(ok?"":" Its image was too big to remember after closing the page.");edId=null;$("adFx").open=false};
+$("eCancel").onclick=()=>{$("adFx").open=false};
+
+/* packs */
+function mergePack(p,site){
+ if(!p||typeof p!=="object")return 0;let n=0;
+ (Array.isArray(p.fonts)?p.fonts:[]).forEach(f=>{if(f&&okName(f.name)&&!AD.fonts.some(x=>x.name.toLowerCase()===f.name.trim().toLowerCase())){const nf={name:f.name.trim(),data:typeof f.data==="string"&&f.data.startsWith("data:")?f.data:undefined,site:site||undefined};AD.fonts.push(nf);loadFont(nf);n++}});
+ (Array.isArray(p.effects)?p.effects:[]).forEach(e=>{if(e&&e.id&&e.name&&!AD.effects.some(x=>x.id===String(e.id))){AD.effects.push({...e,id:String(e.id).replace(/[^\w-]/g,""),name:String(e.name).slice(0,24),img:typeof e.img==="string"&&e.img.startsWith("data:image/")?e.img:null,site:site||undefined});n++}});
+ (Array.isArray(p.themes)?p.themes:[]).forEach(c=>{if(c&&c.n&&!T.some(t=>t.n===c.n)){const nt=toT({a:"#ffffff",t:"#ffffff",pan:"#000000",c1:"#222222",c2:"#000000",f:"Inter",fx:"none",...c,img:typeof c.img==="string"&&c.img.startsWith("data:image/")?c.img:null});if(site)nt.site=true;T.push(nt);n++}});
+ if(!site){saveAddons();saveCustoms()}fillSelects();renderTpls();return n}
+$("pkSave").onclick=()=>{const pack={type:"profile-forge-pack",version:1,fonts:AD.fonts.filter(f=>!f.site).map(({site,...f})=>f),effects:AD.effects.filter(e=>!e.site).map(({site,...e})=>e),themes:T.slice(NB).filter(t=>!t.site).map(fromT)};
+ saveFile("profile-forge-pack.json",new Blob([JSON.stringify(pack,null,2)],{type:"application/json"}),$("pkNote"))};
+$("pkLoadB").onclick=()=>$("pkLoad").click();
+$("pkLoad").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(s=>{const n=mergePack(JSON.parse(s),false);$("pkNote").textContent=n?`Added ${n} item${n>1?"s":""}.`:"Nothing new in that pack."}).catch(()=>{$("pkNote").textContent="That file isn't a valid pack."});e.target.value=""};
+fetch("addons.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(p=>{if(p&&mergePack(p,true)){const j=T.findIndex(t=>t.n===wantTn);if(j>=0&&T[ti].n!==wantTn)ti=j;syncCtl();render()}}).catch(()=>{});
 $("dl1").onclick=()=>save("c1","artwork-main.png");
 $("dl2").onclick=()=>save("c2","artwork-side.png");
 

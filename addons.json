@@ -1,0 +1,37 @@
+{
+  "type": "profile-forge-pack",
+  "version": 1,
+  "fonts": [
+    { "name": "Bungee" }
+  ],
+  "effects": [
+    {
+      "id": "hearts",
+      "name": "Floating hearts",
+      "shape": "text",
+      "text": "♥ ♡ ❤",
+      "motion": "rise",
+      "count": 40,
+      "speed": 0.8,
+      "size": 7,
+      "sway": 1.2,
+      "useAcc": true,
+      "glow": true
+    }
+  ],
+  "themes": [
+    {
+      "n": "Candy Arcade",
+      "f": "Bungee",
+      "a": "#ff6ad5",
+      "t": "#fff6fd",
+      "pan": "#2a0f3a",
+      "c1": "#5b2a86",
+      "c2": "#1a0b2e",
+      "fx": "x:hearts",
+      "art": "♥ ─── PLAYER ONE ─── ♥",
+      "dv": "· · · · · · · · · · · ·",
+      "tags": ["sweet tooth, sharp aim", "candy-coated carry", "cute but competitive"]
+    }
+  ]
+}
