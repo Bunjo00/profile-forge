@@ -32,6 +32,7 @@ header p{margin:6px 0 0;color:var(--dim);max-width:60ch}
 .btn.ai{background:linear-gradient(90deg,#ff5ca8,#7a6cff);border:0;color:#fff}
 .btn[hidden]{display:none}
 .btn:disabled{opacity:.4;cursor:default}
+.btn.glint{display:flex;align-items:center;justify-content:center;text-decoration:none;color:var(--acc);border-color:var(--acc);margin:10px 0 4px}
 </style>
 <header>
   <div>
@@ -155,6 +156,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:28px}
   <section class="card">
     <h2>Your pics &amp; GIFs</h2>
     <p class="note" style="margin:0 0 4px">They stay in your browser. GIFs animate in the preview.</p>
+    <a class="btn glint" href="https://bunjo00.github.io/glint/" target="_blank" rel="noopener">✂ Edit pics &amp; GIFs in Glint ↗</a>
     <div id="drops"></div>
   </section>
   <section class="card">
@@ -380,7 +382,7 @@ ol b{color:var(--acc)}
     <h2>Long artwork cutter</h2>
     <div class="split">
       <div>
-        <p class="note" style="margin-top:0">Upload one wide picture and it gets cut into a main piece (506 px wide) and a side piece (100 px wide), so the two artwork slots line up as one image. Static images only for the cut files. GIFs need a GIF editor, but they still show in the preview.</p>
+        <p class="note" style="margin-top:0">Upload one wide picture and it gets cut into a main piece (506 px wide) and a side piece (100 px wide), so the two artwork slots line up as one image. Static images only for the cut files. To crop or edit a GIF, use <a href="https://bunjo00.github.io/glint/" target="_blank" rel="noopener" style="color:var(--acc)">Glint ↗</a>.</p>
         <div class="row" style="margin-top:10px">
           <label for="gap">Gap between pieces (px)</label>
           <input type="number" id="gap" value="8" min="0" max="40" style="width:90px">

@@ -18,6 +18,9 @@ A one-page Steam profile designer. Pick a theme, hit randomize or have an AI wri
 - Auto-saves everything (pictures included), named saves, and project files you can download and open again later
 - Add-on packs and setup codes to share
 
+## Related
+Need to crop, resize or edit a picture or GIF first? Use [Glint](https://bunjo00.github.io/glint/), linked from the Your pics & GIFs panel.
+
 ## Files
 | File | What it is |
 |---|---|
