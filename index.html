@@ -39,6 +39,8 @@ header p{margin:6px 0 0;color:var(--dim);max-width:60ch}
     <p>Pick a template, roll the dice or let AI write it, drop in your own pics and GIFs. Then copy the text into your profile.</p>
   </div>
   <div class="big">
+    <button class="btn" id="undoB" disabled title="Undo (Ctrl+Z)" aria-label="Undo">↶ Undo</button>
+    <button class="btn" id="redoB" disabled title="Redo (Ctrl+Y)" aria-label="Redo">↷ Redo</button>
     <button class="btn pri" id="rollAll">Randomize everything</button>
     <button class="btn" id="rollText">Reroll text only</button>
     <button class="btn ai" id="aiBtn" hidden>Write it with AI</button>
@@ -427,6 +429,9 @@ const idb=(()=>{let p=null;const open=()=>p||(p=new Promise((res,rej)=>{try{cons
  return {get:k=>tx("readonly",s=>s.get(k)).catch(()=>undefined),set:(k,v)=>tx("readwrite",s=>v==null?s.delete(k):s.put(v,k)).then(()=>true).catch(()=>false)}})();
 let ti=0;
 const st={sum:"",info:"",tag:""};
+/* undo / redo history */
+const HI={stack:[],i:-1,busy:false,timer:0};
+function hRecord(){if(HI.busy)return;clearTimeout(HI.timer);HI.timer=setTimeout(hCommit,350)}
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 
 const FX=["stars","none","stars","petals","embers","bubbles","matrix","snow"];
@@ -605,6 +610,7 @@ function render(){
   [$("pvA1"),$("pvA2")].forEach(d=>d.style.minHeight="");fitArt(a)}
  else{$("pvA1").style.background=`linear-gradient(160deg,${t.a}55,#0006),${t.bg}`;$("pvA2").style.background=`linear-gradient(200deg,${t.a}55,#0006)`;$("pvA1").style.height=$("pvA2").style.height=""}
  ["name","games","vibe","level"].forEach(k=>store.set("pf_"+k,$(k).value));
+ hRecord();
  store.set("pf_t",ti);store.set("pf_tn",T[ti].n);store.set("pf_sum",$("outSum").value);store.set("pf_info",$("outInfo").value);store.set("pf_tag",st.tag);
 }
 function fitArt(url){const im=new Image();im.onload=()=>{const w=$("pvA1").clientWidth;const h=Math.round(w*614/506*im.height/im.width);$("pvA1").style.height=$("pvA2").style.height=h+"px"};im.src=url}
@@ -748,6 +754,29 @@ $("pjUp").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{
 /* restore pictures and saves from the last visit */
 Promise.all(["avatar","background","artwork"].map(k=>idb.get("media_"+k).then(b=>{if(b instanceof Blob)setMedia(k,b,false)}))).catch(()=>{});
 idb.get("saves").then(v=>{if(Array.isArray(v)){saves=v;renderSaves()}});
+
+/* undo / redo engine */
+const bid=new WeakMap();let bn=0;const idOf=b=>b?(bid.get(b)||(bid.set(b,++bn),bn)):0;
+const clone=o=>JSON.parse(JSON.stringify(o));
+function hState(){return {ti,cfg:clone(cfg),f:{name:$("name").value,games:$("games").value,vibe:$("vibe").value,level:$("level").value},sum:$("outSum").value,info:$("outInfo").value,tag:st.tag,
+ fonts:AD.fonts.map(f=>({...f})),effects:AD.effects.map(e=>({...e})),themes:T.slice(NB).map(t=>({...t,tags:[...t.tags],art:[...t.art]})),media:{...mediaBlob}}}
+function hKey(s){return JSON.stringify([s.ti,s.cfg,s.f,s.sum,s.info,s.tag,s.fonts.map(f=>[f.name,f.data?f.data.length:0]),s.effects.map(e=>({...e,img:e.img?e.img.length:0})),s.themes.map(t=>({...t,img:t.img?t.img.length:0,bg:0})),Object.values(s.media).map(idOf)])}
+function hCommit(){clearTimeout(HI.timer);if(HI.busy)return;const s=hState(),k=hKey(s);if(HI.stack[HI.i]&&HI.stack[HI.i].k===k)return;
+ HI.stack=HI.stack.slice(0,HI.i+1);HI.stack.push({s,k});if(HI.stack.length>150)HI.stack.shift();HI.i=HI.stack.length-1;hBtns()}
+function hBtns(){$("undoB").disabled=HI.i<=0;$("redoB").disabled=HI.i>=HI.stack.length-1}
+function hApply(s){
+ const had=new Set(AD.fonts.map(f=>f.name));
+ ti=s.ti;cfg=clone(s.cfg);Object.entries(s.f).forEach(([k,v])=>$(k).value=v);$("outSum").value=s.sum;$("outInfo").value=s.info;st.tag=s.tag;
+ AD.fonts=s.fonts.map(f=>({...f}));AD.effects=s.effects.map(e=>({...e}));AD.fonts.forEach(f=>{if(!had.has(f.name))loadFont(f)});
+ T.length=NB;s.themes.forEach(t=>T.push({...t,tags:[...t.tags],art:[...t.art]}));if(!T[ti])ti=0;
+ saveAddons();saveCustoms();
+ ["avatar","background","artwork"].forEach(k=>{if(mediaBlob[k]!==s.media[k])setMedia(k,s.media[k]||null)});
+ renderTpls();fillSelects();syncCtl();fxK="";render()}
+function hGo(d){if(HI.timer){hCommit()}const j=HI.i+d;if(j<0||j>=HI.stack.length)return;HI.i=j;HI.busy=true;try{hApply(HI.stack[j].s)}finally{HI.busy=false}hBtns()}
+$("undoB").onclick=()=>hGo(-1);
+$("redoB").onclick=()=>hGo(1);
+document.addEventListener("keydown",e=>{if(!(e.ctrlKey||e.metaKey))return;const t=e.target;if(t&&(t.tagName==="TEXTAREA"||(t.tagName==="INPUT"&&/^(text|number|search|)$/.test(t.type))))return;
+ const k=e.key.toLowerCase();if(k==="z"&&!e.shiftKey){e.preventDefault();hGo(-1)}else if(k==="y"||(k==="z"&&e.shiftKey)){e.preventDefault();hGo(1)}});
 $("dl1").onclick=()=>save("c1","artwork-main.png");
 $("dl2").onclick=()=>save("c2","artwork-side.png");
 

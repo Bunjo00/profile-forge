@@ -6,6 +6,7 @@ A one-page Steam profile designer. Pick a theme, hit randomize or have an AI wri
 
 ## Features
 - 8 built-in themes, a randomizer, and a theme maker for your own
+- Undo and redo (buttons, or Ctrl+Z and Ctrl+Y)
 - Customize the accent color, font, avatar frame, glow and panel darkness, and show or hide sections
 - Animated effects, plus an effect maker (shapes, emoji or your own image; fall, rise, drift or twinkle)
 - Add fonts by Google Fonts name or by uploading a font file
