@@ -74,6 +74,10 @@ input[type=range]{width:100%;accent-color:var(--acc);height:28px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips button{min-height:40px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:#0b1220;font-size:14px}
 .chips button[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+#mk summary::-webkit-details-marker{display:none}
+#mk[open] summary{border-color:var(--acc);color:var(--acc)}
+.mkf{border-top:1px solid var(--line);margin-top:12px;padding-top:4px}
+.tpl small{display:block;font:500 11px Inter;opacity:.8}
 </style>
 <main>
 <div class="side">
@@ -81,6 +85,32 @@ input[type=range]{width:100%;accent-color:var(--acc);height:28px}
     <h2>Template</h2>
     <div class="tpls" id="tpls"></div>
     <div class="row" style="margin-top:10px"><input type="checkbox" id="lockT" style="width:20px;height:20px"><label for="lockT">Keep this template when randomizing</label></div>
+    <details id="mk">
+      <summary class="btn" style="display:flex;align-items:center;justify-content:center;margin-top:12px;list-style:none">+ Make your own theme</summary>
+      <div class="mkf">
+        <label for="mName">Theme name</label><input type="text" id="mName" maxlength="24" placeholder="My theme">
+        <div class="grid2">
+          <div><label for="mAcc">Accent</label><input type="color" id="mAcc"></div>
+          <div><label for="mTxt">Text</label><input type="color" id="mTxt"></div>
+          <div><label for="mBg1">Background top</label><input type="color" id="mBg1"></div>
+          <div><label for="mBg2">Background bottom</label><input type="color" id="mBg2"></div>
+          <div><label for="mPan">Panels</label><input type="color" id="mPan"></div>
+          <div><label for="mFont">Font</label><select id="mFont"></select></div>
+        </div>
+        <label for="mFx">Effect</label><select id="mFx"></select>
+        <label>Background picture or GIF (optional)</label>
+        <div class="drop" style="margin-top:0"><div class="th" id="mTh"></div><span style="font-size:14px" id="mImgN">None</span><input type="file" id="mImg" accept="image/*"><button class="pick" id="mImgB">Add</button><button class="x" id="mImgX" aria-label="Remove theme picture">✕</button></div>
+        <label for="mArt">Header decoration</label><input type="text" id="mArt" maxlength="60" placeholder="e.g. ░▒▓█ ONLINE █▓▒░">
+        <label for="mDv">Divider line</label><input type="text" id="mDv" maxlength="60" placeholder="e.g. ━━━━━━━━━━━━">
+        <label for="mTags">Taglines (one per line, randomizer picks from these)</label><textarea id="mTags" rows="3" style="font-family:Inter,sans-serif"></textarea>
+        <div class="row" style="margin-top:12px">
+          <button class="btn pri" id="mNew">Save as new theme</button>
+          <button class="btn" id="mUpd">Update this theme</button>
+          <button class="btn" id="mDel">Delete</button>
+        </div>
+        <p class="note" id="mNote" aria-live="polite">Starts from the theme you have selected. Change anything, then save.</p>
+      </div>
+    </details>
   </section>
 
   <section class="card">
@@ -259,10 +289,13 @@ ol b{color:var(--acc)}
   <section class="card">
     <h2>How to put it on your profile</h2>
     <ol>
-      <li><b>Avatar &amp; background:</b> Edit Profile → Avatar for your pic. Animated backgrounds, avatar frames and mini‑profile backgrounds come from the Points Shop; match them to the template colors.</li>
-      <li><b>Text:</b> copy the Summary and Info Box text above into Edit Profile.</li>
-      <li><b>Artwork:</b> upload the cut pieces as Artwork on your profile, then add an Artwork Showcase and put main in the big slot and side in the small one. Uploading via the browser lets you set them as artwork.</li>
-      <li><b>More slots:</b> each 10 levels gives another showcase slot. Crafting cheap badges is the quick way up.</li>
+      <li><b>Open the editor:</b> on Steam, click your name → Profile → <i>Edit Profile</i>.</li>
+      <li><b>Name &amp; bio:</b> in <i>General</i>, set your profile name and paste the Summary text from above. Save.</li>
+      <li><b>Avatar:</b> in <i>Avatar</i>, upload your picture. Steam turns uploaded GIFs into still images, so animated avatars and avatar frames come from the Points Shop.</li>
+      <li><b>Background:</b> Steam doesn't let you upload your own background. Pick a Points Shop background that matches your theme colors. The background here is a preview to help you choose.</li>
+      <li><b>Artwork:</b> in a browser, go to your profile → <i>Artwork</i> → upload the cut main and side pieces (GIFs stay animated as artwork). Then in <i>Featured Showcase</i>, add an Artwork Showcase and put main in the big slot and side in the small one.</li>
+      <li><b>Info Box:</b> in <i>Featured Showcase</i>, add a Custom Info Box and paste the Info Box text.</li>
+      <li><b>Unlock showcases:</b> showcases need Steam level 10, and you get another slot every 10 levels. Crafting cheap badges is the quick way up.</li>
     </ol>
   </section>
 </div>
@@ -313,8 +346,20 @@ let ti=0;
 const st={sum:"",info:"",tag:""};
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 
-$("tpls").innerHTML=T.map((t,i)=>`<button class="tpl" data-i="${i}" aria-pressed="false" style="background:${t.bg};font-family:'${t.f}',sans-serif">${t.n}</button>`).join("");
 const FX=["stars","none","stars","petals","embers","bubbles","matrix","snow"];
+T.forEach((t,i)=>t.fx=FX[i]);
+const NB=T.length;
+const grad=(a,b)=>`linear-gradient(170deg,${a},${b})`;
+function bgOf(c){return c.img?`url("${c.img}") center top/cover no-repeat, ${grad(c.c1,c.c2)}`:grad(c.c1,c.c2)}
+function toT(c){return {n:c.n,f:c.f,a:c.a,t:c.t,p:c.pan+"cc",c1:c.c1,c2:c.c2,img:c.img||null,bg:bgOf(c),fx:c.fx,art:[c.art||"✦ ─── ✦ ─── ✦"],dv:c.dv||"────────────",tags:c.tags&&c.tags.length?c.tags:["just vibing"],custom:true}}
+function fromT(t){return {n:t.n,f:t.f,a:t.a,t:t.t,pan:t.p.slice(0,7),c1:t.c1,c2:t.c2,img:t.img,fx:t.fx,art:t.art[0],dv:t.dv,tags:t.tags}}
+function saveCustoms(){const list=T.slice(NB).map(fromT);try{localStorage.setItem("pf_custom",JSON.stringify(list));return true}catch(e){try{localStorage.setItem("pf_custom",JSON.stringify(list.map(c=>({...c,img:null}))))}catch(x){}return false}}
+try{(JSON.parse(store.get("pf_custom")||"[]")||[]).forEach(c=>{if(c&&c.n)T.push(toT(c))})}catch(e){}
+function renderTpls(){
+ $("tpls").innerHTML=T.map((t,i)=>`<button class="tpl" data-i="${i}" aria-pressed="${i===ti}" style="font-family:'${t.f}',sans-serif">${esc(t.n)}${t.custom?"<small>your theme</small>":""}</button>`).join("");
+ document.querySelectorAll(".tpl").forEach((b,i)=>b.style.background=T[i].bg);
+}
+renderTpls();
 const FXN={auto:"Template default",none:"None",stars:"Twinkling stars",snow:"Snow",petals:"Petals",embers:"Rising embers",rain:"Rain",bubbles:"Bubbles",matrix:"Code rain"};
 const FONTS=[...new Set(T.map(t=>t.f)),"Chakra Petch"];
 const SECS=[["art","Artwork"],["info","Info box"],["stats","Stats"],["fav","Favorites"]];
@@ -332,7 +377,35 @@ $("cGlow").addEventListener("input",e=>{cfg.glow=+e.target.value;render()});
 $("cPan").addEventListener("input",e=>{cfg.pan=+e.target.value;render()});
 $("cTag").addEventListener("input",e=>{cfg.tag=e.target.value;render()});
 function syncCtl(){const t=T[ti];$("cAcc").value=cfg.acc||t.a;$("cFont").value=cfg.font||"";$("cFx").value=cfg.fx;$("cFrame").value=cfg.frame;$("cGlow").value=cfg.glow;$("cPan").value=cfg.pan;$("cTag").value=cfg.tag;document.querySelectorAll("#cShow button").forEach(b=>b.setAttribute("aria-pressed",!!cfg.show[b.dataset.s]))}
-$("tpls").addEventListener("click",e=>{const b=e.target.closest(".tpl");if(!b)return;ti=+b.dataset.i;cfg.acc=null;cfg.font=null;genText();syncCtl();render()});
+$("tpls").addEventListener("click",e=>{const b=e.target.closest(".tpl");if(!b)return;ti=+b.dataset.i;cfg.acc=null;cfg.font=null;genText();syncCtl();render();if($("mk").open)mkFill()});
+
+/* theme maker */
+let mImg=null;
+$("mFont").innerHTML=FONTS.map(f=>`<option value="${f}">${f}</option>`).join("");
+$("mFx").innerHTML=Object.entries(FXN).filter(([k])=>k!=="auto").map(([k,v])=>`<option value="${k}">${v}</option>`).join("");
+const hex6=c=>/^#[0-9a-f]{6}/i.test(c)?c.slice(0,7):"#000000";
+function mkFill(){
+ const t=T[ti],m=t.bg.match(/#[0-9a-f]{6}/gi)||["#111111","#000000"];
+ $("mName").value=t.custom?t.n:t.n+" remix";$("mAcc").value=hex6(cfg.acc||t.a);$("mTxt").value=hex6(t.t);
+ $("mBg1").value=t.c1||m[0];$("mBg2").value=t.c2||m[m.length-1]||m[0];$("mPan").value=hex6(t.p);
+ $("mFont").value=cfg.font||t.f;$("mFx").value=cfg.fx!=="auto"?cfg.fx:t.fx;$("mArt").value=t.art[0];$("mDv").value=t.dv;$("mTags").value=t.tags.join("\n");
+ setMImg(t.img||null,t.img?"Theme picture":"None");
+ $("mUpd").disabled=$("mDel").disabled=!t.custom;
+}
+function setMImg(u,n){mImg=u;$("mTh").style.backgroundImage=u?`url("${u}")`:"";$("mImgN").textContent=n}
+$("mk").addEventListener("toggle",()=>{if($("mk").open)mkFill()});
+$("mImgB").onclick=()=>$("mImg").click();
+$("mImgX").onclick=()=>setMImg(null,"None");
+$("mImg").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{setMImg(r.result,f.name);if(f.size>3e6)$("mNote").textContent="Big file: it works now, but may not be remembered after you close the page."};r.readAsDataURL(f);e.target.value=""};
+function mkRead(){return {n:$("mName").value.trim()||"My theme",f:$("mFont").value,a:$("mAcc").value,t:$("mTxt").value,pan:$("mPan").value,c1:$("mBg1").value,c2:$("mBg2").value,img:mImg,fx:$("mFx").value,art:$("mArt").value.trim(),dv:$("mDv").value.trim(),tags:$("mTags").value.split("\n").map(s=>s.trim()).filter(Boolean)}}
+function mkDone(msg){cfg.acc=null;cfg.font=null;cfg.fx="auto";const ok=saveCustoms();renderTpls();genText();syncCtl();render();mkFill();$("mNote").textContent=ok?msg:msg+" The picture was too big to remember after closing the page, so re-add it next time."}
+$("mNew").onclick=()=>{T.push(toT(mkRead()));ti=T.length-1;mkDone("Saved. It's in your templates now.")};
+$("mUpd").onclick=()=>{if(!T[ti].custom)return;T[ti]=toT(mkRead());mkDone("Theme updated.")};
+$("mDel").onclick=()=>{if(!T[ti].custom)return;if($("mDel").dataset.sure!=="1"){$("mDel").dataset.sure="1";$("mDel").textContent="Tap again to delete";setTimeout(()=>{$("mDel").dataset.sure="";$("mDel").textContent="Delete"},3000);return}
+ $("mDel").dataset.sure="";$("mDel").textContent="Delete";T.splice(ti,1);ti=0;mkDone("Theme deleted.")};
+["mAcc","mTxt","mBg1","mBg2","mPan","mFont","mFx"].forEach(id=>$(id).addEventListener("input",()=>{ /* live preview of the draft */
+ const c=mkRead(),pv=$("pv");pv.style.setProperty("--a",c.a);pv.style.setProperty("--t",c.t);pv.style.setProperty("--p",c.pan+Math.round(cfg.pan/100*255).toString(16).padStart(2,"0"));pv.style.setProperty("--f",`'${c.f}'`);
+ if(!media.background)pv.style.background=bgOf(c);fxSet(c.fx,c.a)}));
 
 const drops=[["avatar","Avatar","Square works best"],["background","Background","Big image or GIF"],["artwork","Artwork showcase","Wide pic or GIF, auto-split"]];
 $("drops").innerHTML=drops.map(([k,l,h])=>`<div class="drop" data-k="${k}"><div class="th" id="th_${k}"></div><span><b>${l}</b><br><small style="color:var(--dim)">${h}</small></span><input type="file" accept="image/*" id="f_${k}"><button class="pick" data-p="${k}">Add</button><button class="x" data-x="${k}" aria-label="Remove ${l}">✕</button></div>`).join("");
@@ -392,7 +465,7 @@ function render(){
  document.querySelector(".av").className="av "+(cfg.frame==="spin"?"":cfg.frame);
  SECS.forEach(([k])=>$("sec_"+k).classList.toggle("hide",!cfg.show[k]));
  document.querySelectorAll("#cShow button").forEach(b=>b.setAttribute("aria-pressed",!!cfg.show[b.dataset.s]));
- fxSet(cfg.fx==="auto"?FX[ti]:cfg.fx,A);
+ fxSet(cfg.fx==="auto"?t.fx:cfg.fx,A);
  store.set("pf_cfg",JSON.stringify(cfg));
  pv.style.background=media.background?`url("${media.background}") center top/cover`:t.bg;
  $("pvAv").style.backgroundImage=media.avatar?`url("${media.avatar}")`:`linear-gradient(135deg,${t.a},#000)`;
@@ -428,13 +501,14 @@ syncCtl();render();
 function enc(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o))))}
 function dec(s){return JSON.parse(decodeURIComponent(escape(atob(s.trim()))))}
 $("cfgCopy").onclick=async()=>{
- const code="PF1:"+enc({t:ti,cfg,name:$("name").value,games:$("games").value,vibe:$("vibe").value,level:$("level").value,sum:$("outSum").value,info:$("outInfo").value,tag:st.tag});
+ const code="PF1:"+enc({t:ti,tn:T[ti].n,customs:T.slice(NB).map(t=>({...fromT(t),img:null})),cfg,name:$("name").value,games:$("games").value,vibe:$("vibe").value,level:$("level").value,sum:$("outSum").value,info:$("outInfo").value,tag:st.tag});
  $("cfgBox").value=code;
  try{await navigator.clipboard.writeText(code);$("cfgNote").textContent="Setup code copied."}catch(e){$("cfgBox").select();$("cfgNote").textContent="Code is in the box above. Copy it from there."}
 };
 $("cfgLoad").onclick=()=>{
  try{const s=$("cfgBox").value.trim();const o=dec(s.replace(/^PF1:/,""));
-  if(T[+o.t])ti=+o.t;cfg=Object.assign(JSON.parse(JSON.stringify(DEF)),o.cfg||{},{show:Object.assign({},DEF.show,(o.cfg||{}).show)});
+  (o.customs||[]).forEach(c=>{if(!c||!c.n)return;const j=T.findIndex((t,i)=>i>=NB&&t.n===c.n);const nt=toT(c);if(j>=0){if(T[j].img&&!nt.img){nt.img=T[j].img;nt.bg=bgOf({...c,img:nt.img})}T[j]=nt}else T.push(nt)});
+  saveCustoms();const k=T.findIndex(t=>t.n===o.tn);ti=k>=0?k:(T[+o.t]?+o.t:0);renderTpls();cfg=Object.assign(JSON.parse(JSON.stringify(DEF)),o.cfg||{},{show:Object.assign({},DEF.show,(o.cfg||{}).show)});
   ["name","games","vibe","level"].forEach(k=>{if(o[k]!=null)$(k).value=String(o[k])});
   $("outSum").value=String(o.sum||"");$("outInfo").value=String(o.info||"");st.tag=String(o.tag||T[ti].tags[0]);
   syncCtl();render();$("cfgNote").textContent="Setup loaded."}

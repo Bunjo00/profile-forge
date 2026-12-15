@@ -10,7 +10,8 @@ A one-page Steam profile designer. Pick a theme, hit randomize or have an AI wri
 - Copy-ready Summary and Info Box text using Steam's formatting tags
 - **Use any AI**: copies a prompt for ChatGPT, Gemini or any other AI, then you paste its answer back
 - Long artwork cutter: splits a wide picture into the 506 px and 100 px showcase pieces
-- Setup codes to save and share a look
+- Make your own themes (colors, font, effect, background picture or GIF)
+- Setup codes to save and share a look, including your themes
 
 ## Run it
 It's a single `index.html` with no build step. Open it in a browser, or host it with GitHub Pages:
