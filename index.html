@@ -39,6 +39,7 @@ header p{margin:6px 0 0;color:var(--dim);max-width:60ch}
     <p>Pick a template, roll the dice or let AI write it, drop in your own pics and GIFs. Then copy the text into your profile.</p>
   </div>
   <div class="big">
+    <button class="btn" id="tourB">? Guide</button>
     <button class="btn" id="undoB" disabled title="Undo (Ctrl+Z)" aria-label="Undo">↶ Undo</button>
     <button class="btn" id="redoB" disabled title="Redo (Ctrl+Y)" aria-label="Redo">↷ Redo</button>
     <button class="btn pri" id="rollAll">Randomize everything</button>
@@ -124,6 +125,33 @@ input[type=range]{width:100%;accent-color:var(--acc);height:28px}
     </details>
   </section>
 
+  <section class="card">
+    <h2>About you</h2>
+    <label for="name">Profile name</label>
+    <input type="text" id="name" value="n1ghtshift" maxlength="32">
+    <label for="games">Favorite games (comma separated)</label>
+    <input type="text" id="games" value="Elden Ring, Hades II, Rocket League">
+    <label for="vibe">Vibe words for the AI</label>
+    <input type="text" id="vibe" value="chill, sarcastic, night owl">
+    <label for="level">Level</label>
+    <input type="number" id="level" value="42" min="0" max="9999" style="width:120px">
+    <p id="aiStatus" aria-live="polite"></p>
+  </section>
+
+  <section class="card">
+    <h2>Use any AI</h2>
+    <p class="note" style="margin-top:0">Works with ChatGPT, Gemini, Copilot or any other AI. Copy the prompt, paste it into the AI, then paste its whole answer below.</p>
+    <button class="btn pri" id="anyCopy" style="margin-top:10px;width:100%">Copy prompt</button>
+    <textarea id="anyIn" rows="4" placeholder="Paste the AI's answer here" style="margin-top:10px" aria-label="AI answer"></textarea>
+    <button class="btn" id="anyApply" style="margin-top:8px;width:100%">Apply answer</button>
+    <p class="note" id="anyNote" aria-live="polite"></p>
+  </section>
+
+  <section class="card">
+    <h2>Your pics &amp; GIFs</h2>
+    <p class="note" style="margin:0 0 4px">They stay in your browser. GIFs animate in the preview.</p>
+    <div id="drops"></div>
+  </section>
   <section class="card">
     <h2>Customize</h2>
     <div class="grid2">
@@ -221,33 +249,6 @@ input[type=range]{width:100%;accent-color:var(--acc);height:28px}
     </details>
   </section>
 
-  <section class="card">
-    <h2>About you</h2>
-    <label for="name">Profile name</label>
-    <input type="text" id="name" value="n1ghtshift" maxlength="32">
-    <label for="games">Favorite games (comma separated)</label>
-    <input type="text" id="games" value="Elden Ring, Hades II, Rocket League">
-    <label for="vibe">Vibe words for the AI</label>
-    <input type="text" id="vibe" value="chill, sarcastic, night owl">
-    <label for="level">Level</label>
-    <input type="number" id="level" value="42" min="0" max="9999" style="width:120px">
-    <p id="aiStatus" aria-live="polite"></p>
-  </section>
-
-  <section class="card">
-    <h2>Use any AI</h2>
-    <p class="note" style="margin-top:0">Works with ChatGPT, Gemini, Copilot or any other AI. Copy the prompt, paste it into the AI, then paste its whole answer below.</p>
-    <button class="btn pri" id="anyCopy" style="margin-top:10px;width:100%">Copy prompt</button>
-    <textarea id="anyIn" rows="4" placeholder="Paste the AI's answer here" style="margin-top:10px" aria-label="AI answer"></textarea>
-    <button class="btn" id="anyApply" style="margin-top:8px;width:100%">Apply answer</button>
-    <p class="note" id="anyNote" aria-live="polite"></p>
-  </section>
-
-  <section class="card">
-    <h2>Your pics &amp; GIFs</h2>
-    <p class="note" style="margin:0 0 4px">They stay in your browser. GIFs animate in the preview.</p>
-    <div id="drops"></div>
-  </section>
 </div>
 
 <style>
@@ -406,6 +407,23 @@ ol b{color:var(--acc)}
 </div>
 </main>
 
+
+<style>
+#tRing{position:fixed;z-index:50;border-radius:16px;box-shadow:0 0 0 3px var(--acc),0 0 0 9999px #000a;pointer-events:none;transition:all .25s}
+#tBox{position:fixed;z-index:51;left:50%;bottom:16px;transform:translateX(-50%);width:min(440px,calc(100% - 24px));background:var(--panel);border:1px solid var(--acc);border-radius:14px;padding:16px;box-shadow:0 10px 40px #000c}
+#tBox h3{font-size:20px;margin:2px 0 6px}
+#tBox p{margin:0 0 12px;color:var(--ink);font-size:15px}
+#tBox small{color:var(--acc);font-weight:600}
+#tBox .row{justify-content:space-between}
+#tBox[hidden],#tRing[hidden]{display:none}
+</style>
+<div id="tRing" hidden></div>
+<div id="tBox" hidden role="dialog" aria-modal="true" aria-labelledby="tT">
+  <small id="tN"></small>
+  <h3 id="tT"></h3>
+  <p id="tP"></p>
+  <div class="row"><button class="btn" id="tSkip">Skip</button><div class="row"><button class="btn" id="tBack">Back</button><button class="btn pri" id="tNext">Next</button></div></div>
+</div>
 <script>
 {
 const T=[
@@ -916,6 +934,33 @@ $("xMake").onclick=async()=>{if(xBusy)return;xBusy=true;$("xMake").disabled=true
  xBusy=false;$("xMake").disabled=false};
 $("xUse").onclick=async()=>{const c=await xStill(2);const {w}=xDims();setMedia("artwork",await pngOf(c));$("xNote").textContent="Added to the preview's artwork showcase.";$("pv").scrollIntoView({behavior:"smooth"})};
 xReady=true;xKick();xFont().then(xKick);
+
+/* guided tour */
+const card=h=>{const e=[...document.querySelectorAll(".card h2")].find(x=>x.textContent.trim().startsWith(h));return e?e.closest(".card"):null};
+const TOUR=[
+ {t:"Welcome to Profile Forge",p:"Design a cool Steam profile in a few minutes. This quick tour shows you where everything is.",el:()=>null},
+ {t:"Pick a look",p:"Choose a theme, or hit Randomize everything at the top until you like one.",el:()=>card("Template")},
+ {t:"Add your pics and GIFs",p:"Drop in your avatar, a background and artwork. They stay on your device.",el:()=>card("Your pics")},
+ {t:"Write your bio",p:"Fill in your name and games. Use any AI writes the text for you with ChatGPT, Gemini or any other AI.",el:()=>card("About you")},
+ {t:"Tweak it",p:"Change colors, font, effect and frame here. Make your own themes, fonts and effects in Add-ons.",el:()=>card("Customize")},
+ {t:"Make your Steam artwork",p:"Turn your design into the two showcase pieces, with your name and effect drawn in. Download both.",el:()=>$("xCard")},
+ {t:"Copy and upload",p:"Copy the bio and Info Box text, then follow the steps at the bottom to put it all on Steam. Your work saves by itself, and Undo is at the top.",el:()=>document.querySelector(".outs")}
+];
+let tI=0,tEl=null;
+function tPlace(){const r=$("tRing");if(!tEl){r.hidden=false;Object.assign(r.style,{left:"50%",top:"50%",width:"0px",height:"0px"});return}
+ const b=tEl.getBoundingClientRect();r.hidden=false;Object.assign(r.style,{left:b.left-6+"px",top:b.top-6+"px",width:b.width+12+"px",height:b.height+12+"px"})}
+function tShow(i){tI=i;const s2=TOUR[i];tEl=s2.el();$("tN").textContent=`Step ${i+1} of ${TOUR.length}`;$("tT").textContent=s2.t;$("tP").textContent=s2.p;
+ $("tBack").disabled=i===0;$("tNext").textContent=i===TOUR.length-1?"Let's go":"Next";$("tBox").hidden=false;
+ if(tEl)tEl.scrollIntoView({behavior:RM?"auto":"smooth",block:"center"});tPlace();setTimeout(tPlace,400);$("tNext").focus()}
+function tEnd(){$("tBox").hidden=true;$("tRing").hidden=true;tEl=null;store.set("pf_tour","1")}
+$("tourB").onclick=()=>tShow(0);
+$("tNext").onclick=()=>tI<TOUR.length-1?tShow(tI+1):tEnd();
+$("tBack").onclick=()=>tI>0&&tShow(tI-1);
+$("tSkip").onclick=tEnd;
+addEventListener("scroll",()=>{if(!$("tBox").hidden)tPlace()},{passive:true});
+addEventListener("resize",()=>{if(!$("tBox").hidden)tPlace()});
+document.addEventListener("keydown",e=>{if($("tBox").hidden)return;if(e.key==="Escape")tEnd();if(e.key==="ArrowRight")$("tNext").click();if(e.key==="ArrowLeft")$("tBack").click()});
+if(!store.get("pf_tour"))setTimeout(()=>tShow(0),600);
 }
 </script>
 </body>

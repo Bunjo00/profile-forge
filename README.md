@@ -5,6 +5,7 @@ A one-page Steam profile designer. Pick a theme, hit randomize or have an AI wri
 **Live site:** https://bunjo00.github.io/profile-forge/
 
 ## Features
+- A short guided tour on first visit (replay it with the Guide button)
 - 8 built-in themes, a randomizer, and a theme maker for your own
 - Undo and redo (buttons, or Ctrl+Z and Ctrl+Y)
 - Customize the accent color, font, avatar frame, glow and panel darkness, and show or hide sections
