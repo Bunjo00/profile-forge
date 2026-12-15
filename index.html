@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Profile Forge</title>
+<meta name="claude:search" content="A generator for gaming profile pages. Pick a theme template, hit randomize or have AI write it, add your own avatar, background and artwork images or GIFs, and see a live preview of the profile. Copy the bio and Info Box text, and cut a tall picture into matching artwork showcase pieces.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Inter:wght@400;600&family=Orbitron:wght@600;800&family=Press+Start+2P&family=Zen+Maru+Gothic:wght@500;700&family=Creepster&family=Exo+2:wght@500;800&family=Rubik+Glitch&family=Cormorant+Garamond:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a0f1a;--panel:#121a2a;--line:#243149;--ink:#e8eefc;--dim:#9aa8c4;--acc:#5ef1ff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Chakra Petch",sans-serif;line-height:1.05;margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:22px clamp(16px,3vw,32px) 8px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;max-width:1360px;margin:auto}
+header h1{font-size:clamp(32px,5vw,48px)}
+header h1 b{color:var(--acc)}
+header p{margin:6px 0 0;color:var(--dim);max-width:60ch}
+.big{display:flex;gap:10px;flex-wrap:wrap}
+.btn{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-weight:600}
+.btn:hover{border-color:var(--acc)}
+.btn.pri{background:var(--acc);color:#071018;border-color:var(--acc)}
+.btn.ai{background:linear-gradient(90deg,#ff5ca8,#7a6cff);border:0;color:#fff}
+.btn[hidden]{display:none}
+.btn:disabled{opacity:.4;cursor:default}
+</style>
+<header>
+  <div>
+    <h1>Profile <b>Forge</b></h1>
+    <p>Pick a template, roll the dice or let AI write it, drop in your own pics and GIFs. Then copy the text into your profile.</p>
+  </div>
+  <div class="big">
+    <button class="btn pri" id="rollAll">Randomize everything</button>
+    <button class="btn" id="rollText">Reroll text only</button>
+    <button class="btn ai" id="aiBtn" hidden>Write it with AI</button>
+  </div>
+</header>
+
+<style>
+main{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:20px;padding:12px clamp(16px,3vw,32px) 40px;max-width:1360px;margin:auto}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}#pvWrap{order:-1}}
+.side{display:grid;gap:16px;align-content:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card h2{font-size:18px;margin-bottom:12px}
+label{display:block;font-size:14px;color:var(--dim);margin:10px 0 4px}
+input[type=text],textarea,input[type=number]{width:100%;font-size:16px;background:#0b1220;border:1px solid var(--line);border-radius:8px;padding:10px}
+textarea{resize:vertical;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}
+.tpls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tpl{min-height:52px;border-radius:10px;border:2px solid transparent;text-align:left;padding:8px 10px;font-weight:600;font-size:14px;color:#fff;text-shadow:0 1px 2px #0008}
+.tpl[aria-pressed=true]{border-color:#fff}
+.drop{display:flex;align-items:center;gap:10px;border:1px dashed var(--line);border-radius:10px;padding:8px;margin-top:8px;min-height:56px}
+.drop .th{width:44px;height:44px;border-radius:8px;background:#0b1220 center/cover;flex:none}
+.drop span{flex:1;font-size:14px}
+.drop input{display:none}
+.drop .pick{min-height:44px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:#0b1220;font-size:14px}
+.drop .x{min-height:44px;width:44px;border-radius:8px;border:0;background:none;color:var(--dim)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row label{margin:0}
+.note{font-size:13px;color:var(--dim);margin:8px 0 0}
+#aiStatus{font-size:14px;color:var(--acc);margin:8px 0 0}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
+select{width:100%;min-height:44px;font-size:16px;background:#0b1220;border:1px solid var(--line);border-radius:8px;padding:0 8px}
+input[type=color]{width:100%;height:44px;border:1px solid var(--line);border-radius:8px;background:#0b1220;padding:3px}
+input[type=range]{width:100%;accent-color:var(--acc);height:28px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:40px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:#0b1220;font-size:14px}
+.chips button[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+</style>
+<main>
+<div class="side">
+  <section class="card">
+    <h2>Template</h2>
+    <div class="tpls" id="tpls"></div>
+    <div class="row" style="margin-top:10px"><input type="checkbox" id="lockT" style="width:20px;height:20px"><label for="lockT">Keep this template when randomizing</label></div>
+  </section>
+
+  <section class="card">
+    <h2>Customize</h2>
+    <div class="grid2">
+      <div><label for="cAcc">Accent color</label><input type="color" id="cAcc" value="#ff2fd6"></div>
+      <div><label for="cFont">Name font</label><select id="cFont"></select></div>
+      <div><label for="cFx">Effect</label><select id="cFx"></select></div>
+      <div><label for="cFrame">Avatar frame</label><select id="cFrame"><option value="spin">Spinning ring</option><option value="glow">Glow</option><option value="pulse">Pulse</option><option value="pixel">Pixel border</option><option value="none">None</option></select></div>
+    </div>
+    <label for="cGlow">Name glow</label><input type="range" id="cGlow" min="0" max="40" value="18">
+    <label for="cPan">Panel darkness</label><input type="range" id="cPan" min="20" max="100" value="80">
+    <label for="cTag">Tagline (leave blank to auto-write)</label><input type="text" id="cTag" maxlength="60" placeholder="e.g. running on coffee and ping">
+    <label>Show sections</label>
+    <div class="chips" id="cShow"></div>
+  </section>
+
+  <section class="card">
+    <h2>Save &amp; share your setup</h2>
+    <p class="note" style="margin-top:0">Your setup saves automatically in this browser. Copy the code to keep it or send it to a friend, and paste a code to load one. Pictures aren't included in the code.</p>
+    <div class="row" style="margin-top:10px">
+      <button class="btn" id="cfgCopy">Copy setup code</button>
+      <button class="btn" id="cfgLoad">Load a code</button>
+      <button class="btn" id="cfgReset">Reset</button>
+    </div>
+    <textarea id="cfgBox" rows="3" placeholder="Paste a setup code here, then press Load a code" style="margin-top:8px" aria-label="Setup code"></textarea>
+    <p class="note" id="cfgNote" aria-live="polite"></p>
+  </section>
+
+  <section class="card">
+    <h2>About you</h2>
+    <label for="name">Profile name</label>
+    <input type="text" id="name" value="n1ghtshift" maxlength="32">
+    <label for="games">Favorite games (comma separated)</label>
+    <input type="text" id="games" value="Elden Ring, Hades II, Rocket League">
+    <label for="vibe">Vibe words for the AI</label>
+    <input type="text" id="vibe" value="chill, sarcastic, night owl">
+    <label for="level">Level</label>
+    <input type="number" id="level" value="42" min="0" max="9999" style="width:120px">
+    <p id="aiStatus" aria-live="polite"></p>
+  </section>
+
+  <section class="card">
+    <h2>Use any AI</h2>
+    <p class="note" style="margin-top:0">Works with ChatGPT, Gemini, Copilot or any other AI. Copy the prompt, paste it into the AI, then paste its whole answer below.</p>
+    <button class="btn pri" id="anyCopy" style="margin-top:10px;width:100%">Copy prompt</button>
+    <textarea id="anyIn" rows="4" placeholder="Paste the AI's answer here" style="margin-top:10px" aria-label="AI answer"></textarea>
+    <button class="btn" id="anyApply" style="margin-top:8px;width:100%">Apply answer</button>
+    <p class="note" id="anyNote" aria-live="polite"></p>
+  </section>
+
+  <section class="card">
+    <h2>Your pics &amp; GIFs</h2>
+    <p class="note" style="margin:0 0 4px">They stay in your browser. GIFs animate in the preview.</p>
+    <div id="drops"></div>
+  </section>
+</div>
+
+<style>
+#pvWrap{display:grid;gap:16px;align-content:start}
+#pv{--a:#5ef1ff;--t:#e8eefc;--p:#0d1424cc;--f:Inter;position:relative;border-radius:16px;overflow:hidden;min-height:620px;background:var(--bgc);background-size:cover;background-position:center top;font-family:var(--f),Inter,sans-serif;color:var(--t);padding:clamp(12px,3vw,28px);transition:background .4s}
+#pv .in{max-width:860px;margin:auto;display:grid;gap:14px;position:relative;z-index:1}
+#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.who h3{text-shadow:0 0 var(--gl,18px) var(--a)}
+.av.glow{animation:none;background:var(--a);box-shadow:0 0 24px var(--a)}
+.av.pulse{background:var(--a);animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px transparent,0 0 30px var(--a)}0%,100%{box-shadow:0 0 0 0 var(--a)}}
+.av.pixel{animation:none;background:var(--a);border-radius:0;clip-path:polygon(0 8px,8px 8px,8px 0,calc(100% - 8px) 0,calc(100% - 8px) 8px,100% 8px,100% calc(100% - 8px),calc(100% - 8px) calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,8px calc(100% - 8px),0 calc(100% - 8px))}
+.av.pixel div{border-radius:0}
+.av.none{animation:none;background:none;padding:0}
+.hide{display:none!important}
+.top{display:flex;gap:18px;align-items:center;flex-wrap:wrap;background:var(--p);border-radius:12px;padding:16px;backdrop-filter:blur(6px)}
+.av{width:clamp(84px,16vw,128px);aspect-ratio:1;border-radius:14px;position:relative;flex:none;padding:4px;background:conic-gradient(from var(--r,0deg),var(--a),transparent 40%,var(--a) 60%,transparent);animation:spin 4s linear infinite}
+@property --r{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes spin{to{--r:360deg}}
+.av div{width:100%;height:100%;border-radius:10px;background:#111 center/cover}
+.who{flex:1;min-width:180px}
+.who h3{font-family:var(--f),sans-serif;font-size:clamp(24px,4vw,38px);color:var(--t);text-shadow:0 0 18px var(--a);overflow-wrap:anywhere}
+.tag{color:var(--a);font-size:15px;margin-top:6px}
+.sum{margin-top:8px;font-size:15px;opacity:.92;white-space:pre-wrap;font-family:Inter,sans-serif}
+.lvl{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;border:3px solid var(--a);font:700 22px "Chakra Petch";flex:none}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,190px);gap:14px}
+@media(max-width:640px){.cols{grid-template-columns:minmax(0,1fr)}}
+.box{background:var(--p);border-radius:12px;padding:14px;backdrop-filter:blur(6px)}
+.box h4{margin:0 0 10px;font:600 13px Inter;letter-spacing:.02em;color:var(--a)}
+.art{display:grid;grid-template-columns:minmax(0,506fr) minmax(0,100fr);gap:8px}
+.art div{border-radius:6px;min-height:200px;background:#0004;background-repeat:no-repeat}
+.ib{font-family:Inter,sans-serif;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.45}
+.ib h5{font:700 20px var(--f),sans-serif;margin:0;color:var(--a)}
+.ib hr{border:0;border-top:1px solid var(--a);opacity:.5;margin:6px 0}
+.ib blockquote{margin:0;border-left:3px solid var(--a);padding-left:10px;opacity:.85}
+.ib .sp{background:currentColor;border-radius:3px}
+.ib .sp:hover{background:none}
+.stats{display:grid;gap:10px;font-size:14px;font-family:Inter,sans-serif}
+.stats b{display:block;font:700 26px "Chakra Petch";color:var(--a)}
+.games{display:flex;flex-wrap:wrap;gap:6px}
+.games span{font:600 13px Inter;padding:4px 10px;border-radius:99px;border:1px solid var(--a)}
+.badge{position:absolute;right:12px;bottom:10px;font:12px Inter;opacity:.6}
+</style>
+<div id="pvWrap">
+  <div id="pv" aria-label="Live profile preview">
+    <canvas id="fx" aria-hidden="true"></canvas>
+    <div class="in">
+      <div class="top">
+        <div class="av"><div id="pvAv"></div></div>
+        <div class="who">
+          <h3 id="pvName"></h3>
+          <div class="tag" id="pvTag"></div>
+          <div class="sum" id="pvSum"></div>
+        </div>
+        <div class="lvl" id="pvLvl"></div>
+      </div>
+      <div class="cols">
+        <div style="display:grid;gap:14px">
+          <div class="box" id="sec_art"><h4>Artwork showcase</h4><div class="art"><div id="pvA1"></div><div id="pvA2"></div></div></div>
+          <div class="box" id="sec_info"><h4>Info box</h4><div class="ib" id="pvInfo"></div></div>
+        </div>
+        <div style="display:grid;gap:14px;align-content:start">
+          <div class="box stats" id="sec_stats"><h4>Stats</h4><div><b id="pvGc">214</b>games owned</div><div><b id="pvHr">3,190</b>hours on record</div><div><b id="pvAch">1,047</b>achievements</div></div>
+          <div class="box" id="sec_fav"><h4>Favorites</h4><div class="games" id="pvGames"></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="badge">preview, sample stats</div>
+  </div>
+
+<style>
+.outs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:700px){.outs{grid-template-columns:minmax(0,1fr)}}
+.outs .card h2{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.cp{min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--acc);background:none;color:var(--acc);font:600 14px Inter}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:700px){.split{grid-template-columns:minmax(0,1fr)}}
+.cut{display:flex;gap:8px;align-items:flex-start}
+.cut canvas{background:#0b1220;border-radius:6px;max-width:100%;height:auto}
+ol{margin:0;padding-left:20px;display:grid;gap:6px;font-size:15px}
+ol b{color:var(--acc)}
+</style>
+  <div class="outs">
+    <section class="card">
+      <h2>Summary (bio) <button class="cp" data-c="outSum">Copy</button></h2>
+      <textarea id="outSum" rows="6" aria-label="Summary text"></textarea>
+      <p class="note">Paste into Edit Profile → Summary. Edit here and the preview updates.</p>
+    </section>
+    <section class="card">
+      <h2>Info Box text <button class="cp" data-c="outInfo">Copy</button></h2>
+      <textarea id="outInfo" rows="10" aria-label="Info box text"></textarea>
+      <p class="note">Uses Steam formatting tags like [h1], [b], [hr][/hr]. Paste into a Custom Info Box showcase.</p>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>Long artwork cutter</h2>
+    <div class="split">
+      <div>
+        <p class="note" style="margin-top:0">Upload one wide picture and it gets cut into a main piece (506 px wide) and a side piece (100 px wide), so the two artwork slots line up as one image. Static images only for the cut files. GIFs need a GIF editor, but they still show in the preview.</p>
+        <div class="row" style="margin-top:10px">
+          <label for="gap">Gap between pieces (px)</label>
+          <input type="number" id="gap" value="8" min="0" max="40" style="width:90px">
+        </div>
+        <div class="row" style="margin-top:12px">
+          <button class="btn" id="cutPick">Choose picture</button>
+          <input type="file" id="cutFile" accept="image/png,image/jpeg,image/webp" hidden>
+          <button class="btn pri" id="cutUse" disabled>Use in preview</button>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button class="btn" id="dl1" disabled>Save main.png</button>
+          <button class="btn" id="dl2" disabled>Save side.png</button>
+        </div>
+        <p class="note" id="cutNote"></p>
+      </div>
+      <div class="cut"><canvas id="c1" width="506" height="300" style="width:70%"></canvas><canvas id="c2" width="100" height="300" style="width:14%"></canvas></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>How to put it on your profile</h2>
+    <ol>
+      <li><b>Avatar &amp; background:</b> Edit Profile → Avatar for your pic. Animated backgrounds, avatar frames and mini‑profile backgrounds come from the Points Shop; match them to the template colors.</li>
+      <li><b>Text:</b> copy the Summary and Info Box text above into Edit Profile.</li>
+      <li><b>Artwork:</b> upload the cut pieces as Artwork on your profile, then add an Artwork Showcase and put main in the big slot and side in the small one. Uploading via the browser lets you set them as artwork.</li>
+      <li><b>More slots:</b> each 10 levels gives another showcase slot. Crafting cheap badges is the quick way up.</li>
+    </ol>
+  </section>
+</div>
+</main>
+
+<script>
+{
+const T=[
+ {n:"Neon Grid",f:"Orbitron",a:"#ff2fd6",t:"#f4e9ff",p:"#12071fcc",bg:"radial-gradient(circle at 50% 120%,#ff2fd655,transparent 55%),repeating-linear-gradient(90deg,#ff2fd61a 0 1px,transparent 1px 48px),repeating-linear-gradient(0deg,#00e5ff14 0 1px,transparent 1px 48px),linear-gradient(#0b0220,#1a0533)",
+  tags:["jacked in since boot","running on synthwave and bad decisions","the city never logs off","low ping, high voltage"],
+  art:["░▒▓█ ONLINE █▓▒░","▀▄▀▄▀▄ SYSTEM OK ▄▀▄▀▄▀","[ ◢◤ NEON PROTOCOL ◢◤ ]"],dv:"━━━━━━━━━━━━━━━━━━━━"},
+ {n:"Void",f:"Inter",a:"#e6e6e6",t:"#f2f2f2",p:"#000000b3",bg:"linear-gradient(160deg,#050505,#151515 60%,#0a0a0a)",
+  tags:["less, but better","quiet player","no thoughts, just queue times","exists. occasionally."],
+  art:["·  ·  ·","—— ◯ ——","     ."],dv:"────────────"},
+ {n:"Pixel Arcade",f:"Press Start 2P",a:"#ffd23f",t:"#ffffff",p:"#1b1340d9",bg:"repeating-linear-gradient(45deg,#2b1e6b 0 12px,#251a5e 12px 24px)",
+  tags:["insert coin to continue","1UP since '98","speedrunning my sleep schedule","8-bit heart, 64-bit dreams"],
+  art:["▄█▀█▄ PRESS START ▄█▀█▄","♥♥♥♡♡  HP LOW","▓▓▓▓▓▓▓░░░ LOADING"],dv:"■□■□■□■□■□■□■□"},
+ {n:"Sakura Dusk",f:"Zen Maru Gothic",a:"#ffb3d1",t:"#fff4f8",p:"#3a1d33b3",bg:"radial-gradient(circle at 80% 10%,#ffc7dd66,transparent 40%),linear-gradient(170deg,#4b2346,#25163a 70%)",
+  tags:["soft hours only","petals and patch notes","cozy games enjoyer","main character of a slice-of-life"],
+  art:["✿ ･ﾟ: * ✧ ･ﾟ: * ✿","❀ ‧₊˚ welcome ˚₊‧ ❀","｡･:*:･ﾟ★,｡･:*:･ﾟ☆"],dv:"˚ ✦ · ˚ ✧ · ✦ ˚ ✧"},
+ {n:"Blood Moon",f:"Creepster",a:"#ff3b3b",t:"#ffe9e9",p:"#1a0303cc",bg:"radial-gradient(circle at 75% 18%,#c0101066 0 8%,transparent 28%),linear-gradient(#120000,#2a0505 80%)",
+  tags:["don't open the door","survives on jump scares","the fog is my friend","respawned. again."],
+  art:["▓▒░ YOU DIED ░▒▓","†  rest in pixels  †","⛧ ─── ⛧ ─── ⛧"],dv:"╾━╤デ╦︻ ━━━━━━━"},
+ {n:"Deep Sea",f:"Exo 2",a:"#38e1c6",t:"#e6fffb",p:"#03202bcc",bg:"radial-gradient(ellipse at 50% -20%,#38e1c655,transparent 55%),linear-gradient(#022c3b,#01121c)",
+  tags:["sunk cost: 3000 hours","under pressure, still chill","drifting between matches","low tide, high skill"],
+  art:["≋≋≋ ><((('> ≋≋≋","~ ﹏ ~ ﹏ ~ ﹏ ~","° o ° o  .  °"],dv:"≈≈≈≈≈≈≈≈≈≈≈≈≈≈"},
+ {n:"Toxic",f:"Rubik Glitch",a:"#b6ff2e",t:"#f3ffe0",p:"#0c1405cc",bg:"repeating-linear-gradient(-45deg,#b6ff2e14 0 18px,transparent 18px 36px),linear-gradient(#0a1205,#162408)",
+  tags:["hazard to my own team","certified clutch (sometimes)","radioactive aim","☢ handle with care"],
+  art:["☢ ▓▓ BIOHAZARD ▓▓ ☢","[!] DO NOT FEED","▚▚▚▚▚▚▚▚▚▚▚▚"],dv:"▬▬▬▬▬▬▬▬▬▬▬▬"},
+ {n:"Frost Royal",f:"Cormorant Garamond",a:"#a9d4ff",t:"#f3f8ff",p:"#0e1a33cc",bg:"radial-gradient(circle at 20% 0%,#ffffff22,transparent 40%),linear-gradient(165deg,#1b2d55,#0a1226 75%)",
+  tags:["cold, calculated, cozy","winter arc: permanent","elegance under fire","ice in the veins"],
+  art:["❄ ✧ ❅ ✧ ❆ ✧ ❄","╔═══ ✦ ═══╗","⋆｡°✩ frost ✩°｡⋆"],dv:"✧───────✧───────✧"}
+];
+const bios=[
+ "{name} here. Mostly {g1}, sometimes {g2}, always one more match.",
+ "If I'm online I'm probably in {g1}. Add me if you don't rage quit.",
+ "Collector of hours in {g1} and {g2}. Opinions on loot: many.",
+ "Professional {g1} enjoyer. Amateur at sleeping. Friend requests open.",
+ "Here for {g2}, stayed for {g1}. Duo? Say hi first.",
+ "{tag}. Currently grinding {g1}."
+];
+const quotes=["git gud, stay kind","one more run","gg no re","touch grass? later","the backlog is a lifestyle","respect the grind"];
+const $=id=>document.getElementById(id);
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const media={avatar:null,background:null,artwork:null};
+let ti=0;
+const st={sum:"",info:"",tag:""};
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+$("tpls").innerHTML=T.map((t,i)=>`<button class="tpl" data-i="${i}" aria-pressed="false" style="background:${t.bg};font-family:'${t.f}',sans-serif">${t.n}</button>`).join("");
+const FX=["stars","none","stars","petals","embers","bubbles","matrix","snow"];
+const FXN={auto:"Template default",none:"None",stars:"Twinkling stars",snow:"Snow",petals:"Petals",embers:"Rising embers",rain:"Rain",bubbles:"Bubbles",matrix:"Code rain"};
+const FONTS=[...new Set(T.map(t=>t.f)),"Chakra Petch"];
+const SECS=[["art","Artwork"],["info","Info box"],["stats","Stats"],["fav","Favorites"]];
+const DEF={acc:null,font:null,fx:"auto",frame:"spin",glow:18,pan:80,tag:"",show:{art:true,info:true,stats:true,fav:true}};
+let cfg=JSON.parse(JSON.stringify(DEF));
+$("cFont").innerHTML=`<option value="">Template default</option>`+FONTS.map(f=>`<option value="${f}" style="font-family:'${f}'">${f}</option>`).join("");
+$("cFx").innerHTML=Object.entries(FXN).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");
+$("cShow").innerHTML=SECS.map(([k,l])=>`<button data-s="${k}" aria-pressed="true">${l}</button>`).join("");
+$("cShow").addEventListener("click",e=>{const k=e.target.dataset.s;if(!k)return;cfg.show[k]=!cfg.show[k];render()});
+$("cAcc").addEventListener("input",e=>{cfg.acc=e.target.value;render()});
+$("cFont").addEventListener("change",e=>{cfg.font=e.target.value||null;render()});
+$("cFx").addEventListener("change",e=>{cfg.fx=e.target.value;render()});
+$("cFrame").addEventListener("change",e=>{cfg.frame=e.target.value;render()});
+$("cGlow").addEventListener("input",e=>{cfg.glow=+e.target.value;render()});
+$("cPan").addEventListener("input",e=>{cfg.pan=+e.target.value;render()});
+$("cTag").addEventListener("input",e=>{cfg.tag=e.target.value;render()});
+function syncCtl(){const t=T[ti];$("cAcc").value=cfg.acc||t.a;$("cFont").value=cfg.font||"";$("cFx").value=cfg.fx;$("cFrame").value=cfg.frame;$("cGlow").value=cfg.glow;$("cPan").value=cfg.pan;$("cTag").value=cfg.tag;document.querySelectorAll("#cShow button").forEach(b=>b.setAttribute("aria-pressed",!!cfg.show[b.dataset.s]))}
+$("tpls").addEventListener("click",e=>{const b=e.target.closest(".tpl");if(!b)return;ti=+b.dataset.i;cfg.acc=null;cfg.font=null;genText();syncCtl();render()});
+
+const drops=[["avatar","Avatar","Square works best"],["background","Background","Big image or GIF"],["artwork","Artwork showcase","Wide pic or GIF, auto-split"]];
+$("drops").innerHTML=drops.map(([k,l,h])=>`<div class="drop" data-k="${k}"><div class="th" id="th_${k}"></div><span><b>${l}</b><br><small style="color:var(--dim)">${h}</small></span><input type="file" accept="image/*" id="f_${k}"><button class="pick" data-p="${k}">Add</button><button class="x" data-x="${k}" aria-label="Remove ${l}">✕</button></div>`).join("");
+$("drops").addEventListener("click",e=>{const p=e.target.dataset.p,x=e.target.dataset.x;if(p)$("f_"+p).click();if(x){setMedia(x,null)}});
+$("drops").addEventListener("change",e=>{const k=e.target.id.slice(2),f=e.target.files[0];if(f)setMedia(k,URL.createObjectURL(f));e.target.value=""});
+["dragover","drop"].forEach(ev=>$("drops").addEventListener(ev,e=>{const d=e.target.closest(".drop");if(!d)return;e.preventDefault();if(ev==="drop"){const f=e.dataTransfer.files[0];if(f&&f.type.startsWith("image/"))setMedia(d.dataset.k,URL.createObjectURL(f))}}));
+function setMedia(k,url){if(media[k]&&media[k].startsWith("blob:")&&media[k]!==url)URL.revokeObjectURL(media[k]);media[k]=url;$("th_"+k).style.backgroundImage=url?`url("${url}")`:"";render()}
+
+/* effects engine */
+const cv=$("fx"),cx=cv.getContext("2d"),RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let fxK="none",fxC="#fff",parts=[],raf=0,W=0,H=0;
+function fxSize(){const r=$("pv").getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)}
+function mk(k,init){const R=Math.random;const p={x:R()*W,y:init?R()*H:(k==="embers"||k==="bubbles"?H+10:-10),s:R()};
+ if(k==="stars"){p.r=R()*1.6+.4;p.ph=R()*6}
+ if(k==="snow"){p.r=R()*2.5+1;p.v=R()*.6+.3}
+ if(k==="petals"){p.r=R()*4+3;p.v=R()*.7+.4;p.rot=R()*6;p.vr=(R()-.5)*.04}
+ if(k==="embers"){p.r=R()*2+.8;p.v=R()*.8+.3}
+ if(k==="rain"){p.l=R()*14+8;p.v=R()*5+6}
+ if(k==="bubbles"){p.r=R()*6+2;p.v=R()*.6+.2}
+ if(k==="matrix"){p.x=Math.floor(R()*W/14)*14;p.v=R()*2+1.5;p.ch=[]}
+ return p}
+function fxSet(k,c){fxC=c;if(k===fxK&&parts.length)return;fxK=k;fxSize();const n={none:0,stars:90,snow:110,petals:40,embers:70,rain:120,bubbles:40,matrix:45}[k]||0;parts=Array.from({length:n},()=>mk(k,true));cancelAnimationFrame(raf);if(RM){draw(0);return}if(n)loop();else cx.clearRect(0,0,W,H)}
+function loop(t){draw(t||0);raf=requestAnimationFrame(loop)}
+function draw(t){
+ cx.clearRect(0,0,W,H);const k=fxK;
+ for(let i=0;i<parts.length;i++){const p=parts[i];
+  if(k==="stars"){cx.globalAlpha=.35+.65*Math.abs(Math.sin(t/900+p.ph));cx.fillStyle=i%5?"#fff":fxC;cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.fill();continue}
+  if(k==="snow"){p.y+=p.v;p.x+=Math.sin(t/1500+p.s*9)*.4;cx.globalAlpha=.85;cx.fillStyle="#fff";cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.fill()}
+  if(k==="petals"){p.y+=p.v;p.x+=Math.sin(t/1200+p.s*9)*.8;p.rot+=p.vr;cx.globalAlpha=.8;cx.fillStyle=fxC;cx.save();cx.translate(p.x,p.y);cx.rotate(p.rot);cx.beginPath();cx.ellipse(0,0,p.r,p.r*.55,0,0,7);cx.fill();cx.restore()}
+  if(k==="embers"){p.y-=p.v;p.x+=Math.sin(t/700+p.s*9)*.5;cx.globalAlpha=Math.max(0,p.y/H);cx.fillStyle=fxC;cx.shadowColor=fxC;cx.shadowBlur=8;cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.fill();cx.shadowBlur=0}
+  if(k==="rain"){p.y+=p.v;cx.globalAlpha=.4;cx.strokeStyle=fxC;cx.lineWidth=1;cx.beginPath();cx.moveTo(p.x,p.y);cx.lineTo(p.x-2,p.y+p.l);cx.stroke()}
+  if(k==="bubbles"){p.y-=p.v;p.x+=Math.sin(t/1000+p.s*9)*.3;cx.globalAlpha=.5;cx.strokeStyle=fxC;cx.lineWidth=1.2;cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.stroke()}
+  if(k==="matrix"){p.y+=p.v;cx.font="14px monospace";cx.fillStyle=fxC;for(let j=0;j<8;j++){cx.globalAlpha=(1-j/8)*.7;cx.fillText(String.fromCharCode(0x30A0+((p.s*96+j*7+Math.floor(t/120))%96|0)),p.x,p.y-j*16)}}
+  if(p.y>H+20||p.y<-30)parts[i]=mk(k,false);
+ }
+ cx.globalAlpha=1}
+new ResizeObserver(()=>{const k=fxK;fxK="";fxSet(k,fxC)}).observe($("pv"));
+
+function games(){return $("games").value.split(",").map(s=>s.trim()).filter(Boolean)}
+function genText(){
+ const t=T[ti],g=games(),g1=g[0]||"everything",g2=g[1]||g1,name=$("name").value||"player";
+ st.tag=cfg.tag||rnd(t.tags);
+ st.sum=rnd(bios).replace(/\{name\}/g,name).replace(/\{g1\}/g,g1).replace(/\{g2\}/g,g2).replace(/\{tag\}/g,st.tag.charAt(0).toUpperCase()+st.tag.slice(1));
+ const art=rnd(t.art);
+ st.info=`[h1]${art}[/h1]\n${t.dv}\n[b]» name[/b]  ${name}\n[b]» status[/b]  ${st.tag}\n[b]» mains[/b]  ${g.slice(0,3).join(" / ")||"tbd"}\n[hr][/hr]\n[quote]${rnd(quotes)}[/quote]\n${t.dv}\n[spoiler]thanks for stopping by[/spoiler]`;
+ $("outSum").value=st.sum;$("outInfo").value=st.info;
+}
+function bb(s){
+ return esc(s).replace(/\[h1\]([\s\S]*?)\[\/h1\]\n?/gi,"<h5>$1</h5>").replace(/\[b\]([\s\S]*?)\[\/b\]/gi,"<b>$1</b>").replace(/\[i\]([\s\S]*?)\[\/i\]/gi,"<i>$1</i>").replace(/\[u\]([\s\S]*?)\[\/u\]/gi,"<u>$1</u>").replace(/\[strike\]([\s\S]*?)\[\/strike\]/gi,"<s>$1</s>").replace(/\[hr\]\[\/hr\]\n?/gi,"<hr>").replace(/\[quote\]([\s\S]*?)\[\/quote\]\n?/gi,"<blockquote>$1</blockquote>").replace(/\[spoiler\]([\s\S]*?)\[\/spoiler\]/gi,'<span class="sp">$1</span>').replace(/\[\/?(list|code|noparse|h2|h3|url[^\]]*)\]/gi,"").replace(/\[\*\]/g,"• ");
+}
+function render(){
+ const t=T[ti],pv=$("pv"),A=cfg.acc||t.a,F=cfg.font||t.f;
+ document.querySelectorAll(".tpl").forEach((b,i)=>b.setAttribute("aria-pressed",i===ti));
+ const al=Math.round(cfg.pan/100*255).toString(16).padStart(2,"0");
+ pv.style.setProperty("--a",A);pv.style.setProperty("--t",t.t);pv.style.setProperty("--p",t.p.slice(0,7)+al);pv.style.setProperty("--f",`'${F}'`);pv.style.setProperty("--gl",cfg.glow+"px");
+ document.documentElement.style.setProperty("--acc",A);
+ document.querySelector(".av").className="av "+(cfg.frame==="spin"?"":cfg.frame);
+ SECS.forEach(([k])=>$("sec_"+k).classList.toggle("hide",!cfg.show[k]));
+ document.querySelectorAll("#cShow button").forEach(b=>b.setAttribute("aria-pressed",!!cfg.show[b.dataset.s]));
+ fxSet(cfg.fx==="auto"?FX[ti]:cfg.fx,A);
+ store.set("pf_cfg",JSON.stringify(cfg));
+ pv.style.background=media.background?`url("${media.background}") center top/cover`:t.bg;
+ $("pvAv").style.backgroundImage=media.avatar?`url("${media.avatar}")`:`linear-gradient(135deg,${t.a},#000)`;
+ $("pvName").textContent=$("name").value||"player";
+ $("pvTag").textContent=cfg.tag||st.tag;
+ $("pvSum").textContent=$("outSum").value;
+ $("pvLvl").textContent=$("level").value||"0";
+ $("pvInfo").innerHTML=bb($("outInfo").value);
+ $("pvGames").innerHTML=games().map(g=>`<span>${esc(g)}</span>`).join("")||"<span>add some games</span>";
+ const a=media.artwork;
+ if(a){$("pvA1").style.background=`url("${a}") 0 0/calc(100% * 614 / 506) auto no-repeat`;$("pvA2").style.background=`url("${a}") 100% 0/calc(100% * 614 / 100) auto no-repeat`;
+  [$("pvA1"),$("pvA2")].forEach(d=>d.style.minHeight="");fitArt(a)}
+ else{$("pvA1").style.background=`linear-gradient(160deg,${t.a}55,#0006),${t.bg}`;$("pvA2").style.background=`linear-gradient(200deg,${t.a}55,#0006)`;$("pvA1").style.height=$("pvA2").style.height=""}
+ ["name","games","vibe","level"].forEach(k=>store.set("pf_"+k,$(k).value));
+ store.set("pf_t",ti);store.set("pf_sum",$("outSum").value);store.set("pf_info",$("outInfo").value);store.set("pf_tag",st.tag);
+}
+function fitArt(url){const im=new Image();im.onload=()=>{const w=$("pvA1").clientWidth;const h=Math.round(w*614/506*im.height/im.width);$("pvA1").style.height=$("pvA2").style.height=h+"px"};im.src=url}
+
+$("rollAll").onclick=()=>{if(!$("lockT").checked){let n;do n=Math.floor(Math.random()*T.length);while(n===ti&&T.length>1);ti=n;cfg.acc=null;cfg.font=null;cfg.fx="auto";syncCtl()}genText();render()};
+$("rollText").onclick=()=>{genText();render()};
+["name","games","level","outSum","outInfo"].forEach(k=>$(k).addEventListener("input",render));
+document.querySelectorAll(".cp").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText($(b.dataset.c).value);b.textContent="Copied"}catch(e){$(b.dataset.c).select();b.textContent="Press Ctrl+C"}setTimeout(()=>b.textContent="Copy",1600)});
+new ResizeObserver(()=>{if(media.artwork)fitArt(media.artwork)}).observe($("pv"));
+
+/* restore */
+["name","games","vibe","level"].forEach(k=>{const v=store.get("pf_"+k);if(v!==null)$(k).value=v});
+const st0=store.get("pf_t");if(st0!==null&&T[+st0])ti=+st0;
+try{const c=JSON.parse(store.get("pf_cfg")||"null");if(c)cfg=Object.assign(JSON.parse(JSON.stringify(DEF)),c,{show:Object.assign({},DEF.show,c.show)})}catch(e){}
+if(store.get("pf_info")){st.sum=store.get("pf_sum")||"";st.info=store.get("pf_info");st.tag=store.get("pf_tag")||T[ti].tags[0];$("outSum").value=st.sum;$("outInfo").value=st.info}else genText();
+syncCtl();render();
+
+/* setup code */
+function enc(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o))))}
+function dec(s){return JSON.parse(decodeURIComponent(escape(atob(s.trim()))))}
+$("cfgCopy").onclick=async()=>{
+ const code="PF1:"+enc({t:ti,cfg,name:$("name").value,games:$("games").value,vibe:$("vibe").value,level:$("level").value,sum:$("outSum").value,info:$("outInfo").value,tag:st.tag});
+ $("cfgBox").value=code;
+ try{await navigator.clipboard.writeText(code);$("cfgNote").textContent="Setup code copied."}catch(e){$("cfgBox").select();$("cfgNote").textContent="Code is in the box above. Copy it from there."}
+};
+$("cfgLoad").onclick=()=>{
+ try{const s=$("cfgBox").value.trim();const o=dec(s.replace(/^PF1:/,""));
+  if(T[+o.t])ti=+o.t;cfg=Object.assign(JSON.parse(JSON.stringify(DEF)),o.cfg||{},{show:Object.assign({},DEF.show,(o.cfg||{}).show)});
+  ["name","games","vibe","level"].forEach(k=>{if(o[k]!=null)$(k).value=String(o[k])});
+  $("outSum").value=String(o.sum||"");$("outInfo").value=String(o.info||"");st.tag=String(o.tag||T[ti].tags[0]);
+  syncCtl();render();$("cfgNote").textContent="Setup loaded."}
+ catch(e){$("cfgNote").textContent="That code didn't work. Make sure you pasted all of it."}
+};
+$("cfgReset").onclick=()=>{cfg=JSON.parse(JSON.stringify(DEF));ti=0;genText();syncCtl();render();$("cfgNote").textContent="Reset to defaults. Your pictures are kept."};
+
+/* artwork cutter */
+let cutImg=null,cutUrl=null;
+$("cutPick").onclick=()=>$("cutFile").click();
+$("cutFile").onchange=e=>{const f=e.target.files[0];if(!f)return;if(cutUrl)URL.revokeObjectURL(cutUrl);cutUrl=URL.createObjectURL(f);const im=new Image();im.onload=()=>{cutImg=im;cut()};im.src=cutUrl};
+$("gap").addEventListener("input",()=>cutImg&&cut());
+function cut(){
+ const gap=Math.max(0,+$("gap").value||0),W=506+gap+100,s=W/cutImg.width,H=Math.round(cutImg.height*s);
+ [["c1",506,0],["c2",100,506+gap]].forEach(([id,w,x])=>{const c=$(id);c.width=w;c.height=H;const g=c.getContext("2d");g.clearRect(0,0,w,H);g.drawImage(cutImg,x/s,0,w/s,cutImg.height,0,0,w,H)});
+ $("cutUse").disabled=false;$("dl1").disabled=$("dl2").disabled=false;
+ $("cutNote").textContent=`Cut at ${W}px total width, ${H}px tall.`;
+}
+$("cutUse").onclick=()=>{if(cutUrl){media.artwork=cutUrl;$("th_artwork").style.backgroundImage=`url("${cutUrl}")`;render();$("pv").scrollIntoView({behavior:"smooth"})}};
+
+let dls=null;
+async function save(id,name){
+ const blob=await new Promise(r=>$(id).toBlob(r,"image/png"));
+ if(!dls){const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);$("cutNote").textContent=name+" downloaded.";return}
+ try{await dls.save({filename:name,data:blob});$("cutNote").textContent=name+" saved."}catch(e){$("cutNote").textContent="Save was cancelled or blocked. You can right-click the preview pieces and save them instead."}
+}
+$("dl1").onclick=()=>save("c1","artwork-main.png");
+$("dl2").onclick=()=>save("c2","artwork-side.png");
+
+/* AI */
+let sample=null;
+if(window.claude&&claude.use){
+ claude.use("downloads").then(d=>{dls=d;if(d){$("dl1").hidden=$("dl2").hidden=false}}).catch(()=>{});
+ claude.use("sample").then(s=>{sample=s;if(s)$("aiBtn").hidden=false}).catch(()=>{});
+}
+let busy=false;
+$("aiBtn").onclick=async()=>{
+ if(!sample||busy)return;busy=true;$("aiStatus").textContent="Writing your profile…";
+ try{
+  const r=await sample.json(buildPrompt(),{modelTier:"quick"});
+  if(applyAI(r))$("aiStatus").textContent="Done. Tweak anything in the text boxes.";
+ }catch(e){$("aiStatus").textContent=e&&e.code==="not_granted"?"AI isn't available here. Try Use any AI or the randomizer.":e&&e.code==="rate_limited"?"Too many requests, try again in a minute.":"AI couldn't write it this time. Try again or use Randomize."}
+ busy=false;
+};
+function applyAI(r){
+ if(!r||typeof r!=="object")return false;
+ if(r.tagline){st.tag=String(r.tagline).slice(0,60);cfg.tag="";$("cTag").value=""}
+ if(r.summary)$("outSum").value=String(r.summary);
+ if(r.infoBox)$("outInfo").value=String(r.infoBox);
+ render();return !!(r.summary||r.infoBox||r.tagline);
+}
+$("anyCopy").onclick=async()=>{const p=buildPrompt();try{await navigator.clipboard.writeText(p);$("anyNote").textContent="Prompt copied. Paste it into your AI."}catch(e){$("anyIn").value=p;$("anyIn").select();$("anyNote").textContent="Copy the prompt from the box, then replace it with the AI's answer."}};
+$("anyApply").onclick=()=>{
+ const s=$("anyIn").value,a=s.indexOf("{"),b=s.lastIndexOf("}");
+ const fix=j=>{let o="",q=false,e=false;for(const c of j){if(q&&!e&&c==="\n"){o+="\\n";continue}if(q&&!e&&c==="\r")continue;if(c==='"'&&!e)q=!q;e=c==="\\"&&!e;o+=c}return o};
+ const parse=j=>{try{return JSON.parse(j)}catch(x){return JSON.parse(fix(j))}};
+ try{if(a<0||b<a)throw 0;if(applyAI(parse(s.slice(a,b+1)))){$("anyNote").textContent="Applied. Check the preview.";$("anyIn").value=""}else throw 0}
+ catch(e){$("anyNote").textContent="Couldn't read that. Paste the AI's full answer, including the { } part."}
+};
+function buildPrompt(){
+ const t=T[ti];
+ return `Write text for a Steam gaming profile. Return JSON only: {"tagline": string (max 40 chars, lowercase), "summary": string (2-3 short sentences, first person, max 220 chars), "infoBox": string}.
+infoBox: a Steam Custom Info Box using Steam BBCode only ([h1]..[/h1], [b], [i], [u], [hr][/hr], [quote]..[/quote], [spoiler]..[/spoiler], [list][*]..[/list]). Include a short decorative unicode/ASCII header line matching the theme, a few labeled lines (status, mains, fun fact), and a sign-off. Max 14 lines. No URLs, no emoji faces, nothing offensive.
+Theme: ${t.n}. Decorative style example: ${t.art[0]} and divider ${t.dv}.
+Name: ${$("name").value}
+Favorite games: ${games().join(", ")}
+Vibe: ${$("vibe").value}
+Reply with only the JSON object, in one code block, with line breaks inside strings written as \\n.`;
+}
+}
+</script>
+</body>
+</html>
