@@ -343,6 +343,30 @@ ol b{color:var(--acc)}
     </section>
   </div>
 
+  <section class="card" id="xCard">
+    <h2>Steam artwork maker</h2>
+    <p class="note" style="margin-top:0">Turns your design into the two Artwork Showcase pieces, with your name, font, glow and effect drawn in, so they show up on Steam. They line up as one picture.</p>
+    <div class="split" style="margin-top:10px">
+      <div>
+        <div class="grid2">
+          <div><label for="xBg">Background</label><select id="xBg"><option value="theme">Theme colors</option><option value="background">Your background pic</option><option value="artwork">Your artwork pic</option><option value="avatar">Your avatar pic</option></select></div>
+          <div><label for="xPos">Text</label><select id="xPos"><option value="top">Top</option><option value="center">Middle</option><option value="bottom">Bottom</option><option value="none">No text</option></select></div>
+          <div><label for="xFmt">Format</label><select id="xFmt"><option value="gif">Animated GIF</option><option value="png">Still PNG</option></select></div>
+          <div><label for="xH">Height</label><input type="range" id="xH" min="200" max="900" step="10"></div>
+        </div>
+        <label>Include</label>
+        <div class="chips" id="xShow"></div>
+        <div class="row" style="margin-top:12px">
+          <button class="btn pri" id="xMake">Download both pieces</button>
+          <button class="btn" id="xUse">Show in preview</button>
+        </div>
+        <p class="note" id="xNote" aria-live="polite">Your browser may ask to allow two downloads.</p>
+      </div>
+      <div><canvas id="xCv" style="width:100%;height:auto;border-radius:8px;background:#000;display:block"></canvas>
+      <p class="note">Live preview. The thin gap is where Steam splits the main and side pieces.</p></div>
+    </div>
+  </section>
+
   <section class="card">
     <h2>Long artwork cutter</h2>
     <div class="split">
@@ -374,7 +398,7 @@ ol b{color:var(--acc)}
       <li><b>Name &amp; bio:</b> in <i>General</i>, set your profile name and paste the Summary text from above. Save.</li>
       <li><b>Avatar:</b> in <i>Avatar</i>, upload your picture. Steam turns uploaded GIFs into still images, so animated avatars and avatar frames come from the Points Shop.</li>
       <li><b>Background:</b> Steam doesn't let you upload your own background. Pick a Points Shop background that matches your theme colors. The background here is a preview to help you choose.</li>
-      <li><b>Artwork:</b> in a browser, go to your profile → <i>Artwork</i> → upload the cut main and side pieces (GIFs stay animated as artwork). Then in <i>Featured Showcase</i>, add an Artwork Showcase and put main in the big slot and side in the small one.</li>
+      <li><b>Artwork:</b> make the two pieces with the Steam artwork maker (or the cutter for your own picture). In a browser, go to your profile → <i>Artwork</i> → upload the cut main and side pieces (GIFs stay animated as artwork). Then in <i>Featured Showcase</i>, add an Artwork Showcase and put main in the big slot and side in the small one.</li>
       <li><b>Info Box:</b> in <i>Featured Showcase</i>, add a Custom Info Box and paste the Info Box text.</li>
       <li><b>Unlock showcases:</b> showcases need Steam level 10, and you get another slot every 10 levels. Crafting cheap badges is the quick way up.</li>
     </ol>
@@ -471,9 +495,10 @@ function fillSelects(){
  if(typeof renderAdList==="function")renderAdList();
 }
 const SECS=[["art","Artwork"],["info","Info box"],["stats","Stats"],["fav","Favorites"]];
-const DEF={acc:null,font:null,fx:"auto",frame:"spin",glow:18,pan:80,tag:"",show:{art:true,info:true,stats:true,fav:true}};
+const DEF={acc:null,font:null,fx:"auto",frame:"spin",glow:18,pan:80,tag:"",show:{art:true,info:true,stats:true,fav:true},x:{bg:"theme",pos:"center",fmt:"gif",h:420,on:{art:true,name:true,tag:true,fx:true}}};
 let cfg=JSON.parse(JSON.stringify(DEF));
 fillSelects();
+$("xShow").innerHTML=[["art","Decoration"],["name","Name"],["tag","Tagline"],["fx","Effect"]].map(([k,l])=>`<button data-x="${k}" aria-pressed="true">${l}</button>`).join("");
 $("cShow").innerHTML=SECS.map(([k,l])=>`<button data-s="${k}" aria-pressed="true">${l}</button>`).join("");
 $("cShow").addEventListener("click",e=>{const k=e.target.dataset.s;if(!k)return;cfg.show[k]=!cfg.show[k];render()});
 $("cAcc").addEventListener("input",e=>{cfg.acc=e.target.value;render()});
@@ -483,7 +508,7 @@ $("cFrame").addEventListener("change",e=>{cfg.frame=e.target.value;render()});
 $("cGlow").addEventListener("input",e=>{cfg.glow=+e.target.value;render()});
 $("cPan").addEventListener("input",e=>{cfg.pan=+e.target.value;render()});
 $("cTag").addEventListener("input",e=>{cfg.tag=e.target.value;render()});
-function syncCtl(){const t=T[ti];$("cAcc").value=cfg.acc||t.a;$("cFont").value=cfg.font||"";$("cFx").value=cfg.fx;$("cFrame").value=cfg.frame;$("cGlow").value=cfg.glow;$("cPan").value=cfg.pan;$("cTag").value=cfg.tag;document.querySelectorAll("#cShow button").forEach(b=>b.setAttribute("aria-pressed",!!cfg.show[b.dataset.s]))}
+function syncCtl(){const t=T[ti];if(!cfg.x||!cfg.x.on)cfg.x=JSON.parse(JSON.stringify(DEF.x));$("xBg").value=cfg.x.bg;$("xPos").value=cfg.x.pos;$("xFmt").value=cfg.x.fmt;$("xH").value=cfg.x.h;document.querySelectorAll("#xShow button").forEach(b=>b.setAttribute("aria-pressed",!!cfg.x.on[b.dataset.x]));$("cAcc").value=cfg.acc||t.a;$("cFont").value=cfg.font||"";$("cFx").value=cfg.fx;$("cFrame").value=cfg.frame;$("cGlow").value=cfg.glow;$("cPan").value=cfg.pan;$("cTag").value=cfg.tag;document.querySelectorAll("#cShow button").forEach(b=>b.setAttribute("aria-pressed",!!cfg.show[b.dataset.s]))}
 $("tpls").addEventListener("click",e=>{const b=e.target.closest(".tpl");if(!b)return;ti=+b.dataset.i;cfg.acc=null;cfg.font=null;genText();syncCtl();render();if($("mk").open)mkFill()});
 
 /* theme maker */
@@ -520,7 +545,7 @@ $("drops").addEventListener("change",e=>{const k=e.target.id.slice(2),f=e.target
 function setMedia(k,blob,persist=true){if(media[k])URL.revokeObjectURL(media[k]);media[k]=blob?URL.createObjectURL(blob):null;mediaBlob[k]=blob||null;if(persist)idb.set("media_"+k,blob||null);$("th_"+k).style.backgroundImage=media[k]?`url("${media[k]}")`:"";render()}
 
 /* effects engine */
-const cv=$("fx"),cx=cv.getContext("2d"),RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const cv=$("fx");let cx=cv.getContext("2d");let fxNoClear=false;const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
 let fxK="none",fxC="#fff",parts=[],raf=0,W=0,H=0;
 function fxSize(){const r=$("pv").getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)}
 function mk(k,init){const R=Math.random;const p={x:R()*W,y:init?R()*H:(k==="embers"||k==="bubbles"?H+10:-10),s:R()};
@@ -532,6 +557,7 @@ function mk(k,init){const R=Math.random;const p={x:R()*W,y:init?R()*H:(k==="embe
  if(k==="bubbles"){p.r=R()*6+2;p.v=R()*.6+.2}
  if(k==="matrix"){p.x=Math.floor(R()*W/14)*14;p.v=R()*2+1.5;p.ch=[]}
  return p}
+const FXCOUNT={none:0,stars:90,snow:110,petals:40,embers:70,rain:120,bubbles:40,matrix:45};
 /* add-on effects: one generic engine driven by settings */
 let draftFx=null;const imgCache={};
 function effOf(k){if(typeof k!=="string"||!k.startsWith("x:"))return null;if(k==="x:__draft")return draftFx;return AD.effects.find(e=>"x:"+e.id===k)||null}
@@ -556,10 +582,10 @@ function drawX(e,p,t){
  cx.restore();cx.shadowBlur=0;
  return (m==="fall"&&p.y>H+40)||(m==="rise"&&p.y<-40)||(m==="drift"&&p.x>W+40)}
 
-function fxSet(k,c,force){fxC=c;if(!force&&k===fxK&&parts.length)return;fxK=k;fxSize();const e=effOf(k);const n=e?Math.min(300,Math.max(1,+e.count||40)):({none:0,stars:90,snow:110,petals:40,embers:70,rain:120,bubbles:40,matrix:45}[k]||0);parts=Array.from({length:n},()=>e?mkX(e,true):mk(k,true));cancelAnimationFrame(raf);if(RM){draw(0);return}if(n)loop();else cx.clearRect(0,0,W,H)}
+function fxSet(k,c,force){fxC=c;if(!force&&k===fxK&&parts.length)return;fxK=k;fxSize();const e=effOf(k);const n=e?Math.min(300,Math.max(1,+e.count||40)):(FXCOUNT[k]||0);parts=Array.from({length:n},()=>e?mkX(e,true):mk(k,true));cancelAnimationFrame(raf);if(RM){draw(0);return}if(n)loop();else cx.clearRect(0,0,W,H)}
 function loop(t){draw(t||0);raf=requestAnimationFrame(loop)}
 function draw(t){
- cx.clearRect(0,0,W,H);const k=fxK;
+ if(!fxNoClear)cx.clearRect(0,0,W,H);const k=fxK;
  const ex=effOf(k);if(ex){for(let i=0;i<parts.length;i++)if(drawX(ex,parts[i],t))parts[i]=mkX(ex,false);cx.globalAlpha=1;return}
  for(let i=0;i<parts.length;i++){const p=parts[i];
   if(k==="stars"){cx.globalAlpha=.35+.65*Math.abs(Math.sin(t/900+p.ph));cx.fillStyle=i%5?"#fff":fxC;cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.fill();continue}
@@ -610,7 +636,7 @@ function render(){
   [$("pvA1"),$("pvA2")].forEach(d=>d.style.minHeight="");fitArt(a)}
  else{$("pvA1").style.background=`linear-gradient(160deg,${t.a}55,#0006),${t.bg}`;$("pvA2").style.background=`linear-gradient(200deg,${t.a}55,#0006)`;$("pvA1").style.height=$("pvA2").style.height=""}
  ["name","games","vibe","level"].forEach(k=>store.set("pf_"+k,$(k).value));
- hRecord();
+ hRecord();if(typeof xKick==="function")xKick();
  store.set("pf_t",ti);store.set("pf_tn",T[ti].n);store.set("pf_sum",$("outSum").value);store.set("pf_info",$("outInfo").value);store.set("pf_tag",st.tag);
 }
 function fitArt(url){const im=new Image();im.onload=()=>{const w=$("pvA1").clientWidth;const h=Math.round(w*614/506*im.height/im.width);$("pvA1").style.height=$("pvA2").style.height=h+"px"};im.src=url}
@@ -820,6 +846,76 @@ Favorite games: ${games().join(", ")}
 Vibe: ${$("vibe").value}
 Reply with only the JSON object, in one code block, with line breaks inside strings written as \\n.`;
 }
+
+
+/* Steam artwork maker */
+var xReady=false;
+const xState={k:null,c:null,w:0,h:0,parts:null};
+let xImg=null,xImgUrl=null,xLoop=0,xVis=false;
+function fxRun(ctx,w,h,st2,t){
+ const sv=[cx,W,H,parts,fxK,fxC,fxNoClear];
+ cx=ctx;W=w;H=h;fxK=st2.k;fxC=st2.c;fxNoClear=true;
+ try{if(!st2.parts){const e=effOf(st2.k);const n=e?Math.min(300,Math.max(1,+e.count||40)):(FXCOUNT[st2.k]||0);st2.parts=Array.from({length:n},()=>e?mkX(e,true):mk(st2.k,true))}
+  parts=st2.parts;draw(t);st2.parts=parts}
+ finally{[cx,W,H,parts,fxK,fxC,fxNoClear]=sv;cx.globalAlpha=1;cx.shadowBlur=0}}
+function xDims(){const gap=Math.max(0,+$("gap").value||0);return {gap,w:506+gap+100,h:+cfg.x.h||420}}
+function xBgImg(){const k=cfg.x.bg;if(k==="theme")return null;const u=media[k];if(!u)return null;if(xImgUrl!==u){xImgUrl=u;xImg=new Image();xImg.onload=()=>xKick();xImg.src=u}return xImg.complete&&xImg.naturalWidth?xImg:null}
+function xCols(){const t=T[ti];const m=t.c1&&t.c2?[t.c1,t.c2]:(t.bg.match(/#[0-9a-f]{6}/gi)||["#111111","#000000"]);return m.length>2?m.slice(-2):[m[0],m[m.length-1]]}
+function xFrame(ctx,sc,t,fx){
+ const {w,h}=xDims(),t0=T[ti],A=cfg.acc||t0.a,F=cfg.font||t0.f,on=cfg.x.on;
+ ctx.setTransform(sc,0,0,sc,0,0);ctx.globalAlpha=1;ctx.shadowBlur=0;
+ const im=xBgImg();
+ if(im){const r=Math.max(w/im.naturalWidth,h/im.naturalHeight),iw=im.naturalWidth*r,ih=im.naturalHeight*r;ctx.drawImage(im,(w-iw)/2,(h-ih)/2,iw,ih)}
+ else{const [a,b]=xCols();const g=ctx.createLinearGradient(0,0,w*.35,h);g.addColorStop(0,a);g.addColorStop(1,b);ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+  const rg=ctx.createRadialGradient(w*.42,h*1.05,0,w*.42,h*1.05,h*.95);rg.addColorStop(0,A+"55");rg.addColorStop(1,A+"00");ctx.fillStyle=rg;ctx.fillRect(0,0,w,h)}
+ if(on.fx&&fx){const k=cfg.fx==="auto"?t0.fx:cfg.fx;if(fx.k!==k||fx.c!==A||fx.w!==w||fx.h!==h){Object.assign(fx,{k,c:A,w,h,parts:null})}fxRun(ctx,w,h,fx,t);ctx.setTransform(sc,0,0,sc,0,0)}
+ if(cfg.x.pos==="none")return;
+ const L=[],mw=506,pad=26;
+ if(on.art&&t0.art[0])L.push({s:String(t0.art[0]),f:`600 16px Inter,sans-serif`,c:A,g:0,lh:26});
+ if(on.name){let sz=72;const nm=$("name").value||"player";ctx.font=`700 ${sz}px '${F}',sans-serif`;while(sz>20&&ctx.measureText(nm).width>mw-pad*2){sz-=2;ctx.font=`700 ${sz}px '${F}',sans-serif`}L.push({s:nm,f:ctx.font,c:t0.t,g:cfg.glow,lh:sz*1.15})}
+ const tg=cfg.tag||st.tag;if(on.tag&&tg)L.push({s:tg,f:`600 18px Inter,sans-serif`,c:A,g:0,lh:28});
+ const tot=L.reduce((a,l)=>a+l.lh,0);let y=cfg.x.pos==="top"?pad:cfg.x.pos==="bottom"?h-tot-pad:(h-tot)/2;
+ ctx.textAlign="center";ctx.textBaseline="middle";
+ L.forEach(l=>{ctx.font=l.f;let s2=l.s;while(s2.length>1&&ctx.measureText(s2).width>mw-pad*2)s2=s2.slice(0,-1);
+  ctx.shadowColor=l.g?A:"rgba(0,0,0,.7)";ctx.shadowBlur=l.g||6;ctx.fillStyle=l.c;ctx.fillText(s2,mw/2,y+l.lh/2);if(l.g>10){ctx.fillText(s2,mw/2,y+l.lh/2)}y+=l.lh});
+ ctx.shadowBlur=0}
+function xPreview(t){const {w,h,gap}=xDims(),c=$("xCv"),d=Math.min(devicePixelRatio||1,2);if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}
+ const g=c.getContext("2d");xFrame(g,d,t,xState);g.setTransform(d,0,0,d,0,0);g.fillStyle="#0b1220";g.fillRect(506,0,gap,h)}
+function xKick(){if(!xReady)return;if(!xLoop)xPreview(performance.now())}
+function xTick(t){xPreview(t);xLoop=requestAnimationFrame(xTick)}
+function xRun(on){if(on&&!xLoop&&!RM)xLoop=requestAnimationFrame(xTick);if(!on&&xLoop){cancelAnimationFrame(xLoop);xLoop=0}}
+new IntersectionObserver(es=>{xVis=es[0].isIntersecting;xRun(xVis)}).observe($("xCard"));
+[["xBg","bg"],["xPos","pos"],["xFmt","fmt"],["xH","h"]].forEach(([id,k])=>$(id).addEventListener("input",()=>{cfg.x[k]=k==="h"?+$(id).value:$(id).value;render()}));
+$("xShow").addEventListener("click",e=>{const k=e.target.dataset.x;if(!k)return;cfg.x.on[k]=!cfg.x.on[k];syncCtl();render()});
+$("gap").addEventListener("input",xKick);
+async function xFont(){const t0=T[ti],F=cfg.font||t0.f;try{await document.fonts.load(`700 40px '${F}'`);await document.fonts.load(`600 16px Inter`)}catch(e){}}
+function cutCanvas(src,sc,x,w,h){const c=document.createElement("canvas");c.width=Math.round(w*sc);c.height=Math.round(h*sc);c.getContext("2d").drawImage(src,Math.round(x*sc),0,c.width,c.height,0,0,c.width,c.height);return c}
+const pngOf=c=>new Promise(r=>c.toBlob(r,"image/png"));
+async function xStill(sc){await xFont();const {w,h}=xDims(),c=document.createElement("canvas");c.width=Math.round(w*sc);c.height=Math.round(h*sc);xFrame(c.getContext("2d"),sc,performance.now(),{k:null});return c}
+let gifLib=null;
+async function getGif(){if(gifLib)return gifLib;try{gifLib=await import("./gifenc.esm.js")}catch(e){gifLib=await import("https://cdn.jsdelivr.net/npm/gifenc@1.0.3/dist/gifenc.esm.js")}return gifLib}
+async function xGif(){
+ const {GIFEncoder,quantize,applyPalette}=await getGif();await xFont();
+ const {w,h,gap}=xDims(),N=40,DL=80,c=document.createElement("canvas");c.width=w;c.height=h;const g=c.getContext("2d",{willReadFrequently:true});
+ const scr=document.createElement("canvas");scr.width=w;scr.height=h;const sg=scr.getContext("2d");
+ const fx={k:null},A=GIFEncoder(),B=GIFEncoder();let t=0;
+ for(let i=0;i<N;i++){
+  for(let j=0;j<4;j++){t+=DL/5;xFrame(sg,1,t,fx)}t+=DL/5;xFrame(g,1,t,fx);
+  [[A,0,506],[B,506+gap,100]].forEach(([enc,x,ww])=>{const d=g.getImageData(x,0,ww,h).data;const pal=quantize(d,256);enc.writeFrame(applyPalette(d,pal),ww,h,{palette:pal,delay:DL,repeat:0})});
+  $("xNote").textContent=`Making GIF… ${Math.round((i+1)/N*100)}%`;await new Promise(r=>setTimeout(r))}
+ A.finish();B.finish();return [new Blob([A.bytes()],{type:"image/gif"}),new Blob([B.bytes()],{type:"image/gif"})]}
+let xBusy=false;
+$("xMake").onclick=async()=>{if(xBusy)return;xBusy=true;$("xMake").disabled=true;
+ try{const {w,h,gap}=xDims();let a,b,ext;
+  if(cfg.x.fmt==="gif"){[a,b]=await xGif();ext="gif"}
+  else{const c=await xStill(2);a=await pngOf(cutCanvas(c,2,0,506,h));b=await pngOf(cutCanvas(c,2,506+gap,100,h));ext="png"}
+  const big=(a.size+b.size)/1e6;
+  await saveFile("artwork-main."+ext,a,$("xNote"));await saveFile("artwork-side."+ext,b,$("xNote"));
+  $("xNote").textContent=`Done: artwork-main.${ext} and artwork-side.${ext}`+(big>8?` (${big.toFixed(1)} MB, try a shorter height if Steam says it's too big).`:". Upload them with the steps below.")}
+ catch(e){$("xNote").textContent="Couldn't make the files. Try Still PNG, or reload the page."}
+ xBusy=false;$("xMake").disabled=false};
+$("xUse").onclick=async()=>{const c=await xStill(2);const {w}=xDims();setMedia("artwork",await pngOf(c));$("xNote").textContent="Added to the preview's artwork showcase.";$("pv").scrollIntoView({behavior:"smooth"})};
+xReady=true;xKick();xFont().then(xKick);
 }
 </script>
 </body>

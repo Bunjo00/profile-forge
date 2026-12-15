@@ -13,6 +13,7 @@ A one-page Steam profile designer. Pick a theme, hit randomize or have an AI wri
 - Upload an avatar, background and artwork (GIFs animate in the preview, and nothing gets uploaded anywhere)
 - Copy-ready Summary and Info Box text using Steam's formatting tags
 - **Use any AI**: copies a prompt for ChatGPT, Gemini or any other AI, then you paste its answer back
+- Steam artwork maker: draws your name, font, glow and effect into matching main and side pieces, as an animated GIF or a PNG
 - Long artwork cutter for the 506 px and 100 px showcase pieces
 - Auto-saves everything (pictures included), named saves, and project files you can download and open again later
 - Add-on packs and setup codes to share
@@ -21,6 +22,7 @@ A one-page Steam profile designer. Pick a theme, hit randomize or have an AI wri
 | File | What it is |
 |---|---|
 | `index.html` | The whole site. No build step. |
+| `gifenc.esm.js` | GIF encoder used by the artwork maker (MIT license, by Matt DesLauriers). |
 | `addons.json` | Optional. Fonts, effects and themes that load for everyone who visits. Edit it on GitHub to add your own. |
 
 ## Adding things for everyone (`addons.json`)
