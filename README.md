@@ -5,14 +5,13 @@ A one-page Steam profile designer. Pick a theme, hit randomize or have an AI wri
 **Live site:** https://bunjo00.github.io/profile-forge/
 
 ## Features
-- A short guided tour on first visit (replay it with the Guide button)
 - 8 built-in themes, a randomizer, and a theme maker for your own
 - Undo and redo (buttons, or Ctrl+Z and Ctrl+Y)
 - Customize the accent color, font, avatar frame, glow and panel darkness, and show or hide sections
 - Animated effects, plus an effect maker (shapes, emoji or your own image; fall, rise, drift or twinkle)
 - Add fonts by Google Fonts name or by uploading a font file
 - Upload an avatar, background and artwork (GIFs animate in the preview, and nothing gets uploaded anywhere)
-- Copy-ready Summary and Info Box text using Steam's formatting tags
+- Copy-ready Summary and Info Box text, with buttons for Steam's formatting tags and fancy Unicode text (𝐁𝐨𝐥𝐝, 𝓢𝓬𝓻𝓲𝓹𝓽, 𝕲𝖔𝖙𝖍𝖎𝖈, ᴛɪɴʏ ᴄᴀᴘꜱ…) that works on Steam
 - **Use any AI**: copies a prompt for ChatGPT, Gemini or any other AI, then you paste its answer back
 - Steam artwork maker: draws your name, font, glow and effect into matching main and side pieces, as an animated GIF or a PNG
 - Long artwork cutter for the 506 px and 100 px showcase pieces

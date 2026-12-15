@@ -77,6 +77,10 @@ input[type=range]{width:100%;accent-color:var(--acc);height:28px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips button{min-height:40px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:#0b1220;font-size:14px}
 .chips button[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+.tbar{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px;align-items:center}
+.tbar button{min-height:36px;min-width:36px;padding:0 8px;border-radius:8px;border:1px solid var(--line);background:#0b1220;font-size:14px}
+.tbar button:hover{border-color:var(--acc)}
+.tbar select{width:auto;min-height:36px;font-size:14px;flex:1;min-width:150px}
 #mk summary::-webkit-details-marker{display:none}
 #mk[open] summary{border-color:var(--acc);color:var(--acc)}
 .mkf{border-top:1px solid var(--line);margin-top:12px;padding-top:4px}
@@ -129,6 +133,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:28px}
     <h2>About you</h2>
     <label for="name">Profile name</label>
     <input type="text" id="name" value="n1ghtshift" maxlength="32">
+    <div class="tbar" data-for="name" data-notags="1" style="margin-top:6px"></div>
     <label for="games">Favorite games (comma separated)</label>
     <input type="text" id="games" value="Elden Ring, Hades II, Rocket League">
     <label for="vibe">Vibe words for the AI</label>
@@ -270,6 +275,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:28px}
 @keyframes spin{to{--r:360deg}}
 .av div{width:100%;height:100%;border-radius:10px;background:#111 center/cover}
 .who{flex:1;min-width:180px}
+.sum h5{font:700 20px var(--f),sans-serif;margin:0;color:var(--a)}.sum hr{border:0;border-top:1px solid var(--a);opacity:.5;margin:6px 0}.sum blockquote{margin:0;border-left:3px solid var(--a);padding-left:10px}.sum .sp{background:currentColor;border-radius:3px}
 .who h3{font-family:var(--f),sans-serif;font-size:clamp(24px,4vw,38px);color:var(--t);text-shadow:0 0 18px var(--a);overflow-wrap:anywhere}
 .tag{color:var(--a);font-size:15px;margin-top:6px}
 .sum{margin-top:8px;font-size:15px;opacity:.92;white-space:pre-wrap;font-family:Inter,sans-serif}
@@ -334,11 +340,13 @@ ol b{color:var(--acc)}
   <div class="outs">
     <section class="card">
       <h2>Summary (bio) <button class="cp" data-c="outSum">Copy</button></h2>
+      <div class="tbar" data-for="outSum"></div>
       <textarea id="outSum" rows="6" aria-label="Summary text"></textarea>
-      <p class="note">Paste into Edit Profile → Summary. Edit here and the preview updates.</p>
+      <p class="note">Paste into Edit Profile → Summary. Select some text, then use the buttons or Fancy text (with nothing selected, Fancy text changes it all). Steam has no font choice, but fancy text and these tags show up there.</p>
     </section>
     <section class="card">
       <h2>Info Box text <button class="cp" data-c="outInfo">Copy</button></h2>
+      <div class="tbar" data-for="outInfo"></div>
       <textarea id="outInfo" rows="10" aria-label="Info box text"></textarea>
       <p class="note">Uses Steam formatting tags like [h1], [b], [hr][/hr]. Paste into a Custom Info Box showcase.</p>
     </section>
@@ -645,7 +653,7 @@ function render(){
  $("pvAv").style.backgroundImage=media.avatar?`url("${media.avatar}")`:`linear-gradient(135deg,${t.a},#000)`;
  $("pvName").textContent=$("name").value||"player";
  $("pvTag").textContent=cfg.tag||st.tag;
- $("pvSum").textContent=$("outSum").value;
+ $("pvSum").innerHTML=bb($("outSum").value);
  $("pvLvl").textContent=$("level").value||"0";
  $("pvInfo").innerHTML=bb($("outInfo").value);
  $("pvGames").innerHTML=games().map(g=>`<span>${esc(g)}</span>`).join("")||"<span>add some games</span>";
@@ -934,6 +942,41 @@ $("xMake").onclick=async()=>{if(xBusy)return;xBusy=true;$("xMake").disabled=true
  xBusy=false;$("xMake").disabled=false};
 $("xUse").onclick=async()=>{const c=await xStill(2);const {w}=xDims();setMedia("artwork",await pngOf(c));$("xNote").textContent="Added to the preview's artwork showcase.";$("pv").scrollIntoView({behavior:"smooth"})};
 xReady=true;xKick();xFont().then(xKick);
+
+/* fancy text + Steam formatting toolbar */
+const SG=(A,a,d)=>({A,a,d});
+const FANCY={
+ bold:{n:"𝐁𝐨𝐥𝐝",m:SG(0x1D400,0x1D41A,0x1D7CE)},
+ italic:{n:"𝐼𝑡𝑎𝑙𝑖𝑐",m:SG(0x1D434,0x1D44E,null),x:{h:"ℎ"}},
+ bolditalic:{n:"𝑩𝒐𝒍𝒅 𝒊𝒕𝒂𝒍𝒊𝒄",m:SG(0x1D468,0x1D482,null)},
+ sans:{n:"𝗦𝗮𝗻𝘀 𝗯𝗼𝗹𝗱",m:SG(0x1D5D4,0x1D5EE,0x1D7EC)},
+ script:{n:"𝓢𝓬𝓻𝓲𝓹𝓽",m:SG(0x1D4D0,0x1D4EA,null)},
+ gothic:{n:"𝕲𝖔𝖙𝖍𝖎𝖈",m:SG(0x1D56C,0x1D586,null)},
+ outline:{n:"𝕆𝕦𝕥𝕝𝕚𝕟𝕖",m:SG(0x1D538,0x1D552,0x1D7D8),x:{C:"ℂ",H:"ℍ",N:"ℕ",P:"ℙ",Q:"ℚ",R:"ℝ",Z:"ℤ"}},
+ mono:{n:"𝙼𝚘𝚗𝚘",m:SG(0x1D670,0x1D68A,0x1D7F6)},
+ wide:{n:"Ｗｉｄｅ",m:SG(0xFF21,0xFF41,0xFF10)},
+ bubble:{n:"Ⓑⓤⓑⓑⓛⓔ",m:SG(0x24B6,0x24D0,null),x:{"0":"⓪","1":"①","2":"②","3":"③","4":"④","5":"⑤","6":"⑥","7":"⑦","8":"⑧","9":"⑨"}},
+ caps:{n:"ᴛɪɴʏ ᴄᴀᴘꜱ",t:"ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘǫʀꜱᴛᴜᴠᴡxʏᴢ"}
+};
+const UNF=new Map();
+function fChar(st2,c){const f=FANCY[st2];if(f.x&&f.x[c])return f.x[c];const o=c.charCodeAt(0);
+ if(f.t){if(o>=97&&o<=122)return f.t[o-97];if(o>=65&&o<=90)return f.t[o-65];return c}
+ if(o>=65&&o<=90)return String.fromCodePoint(f.m.A+o-65);if(o>=97&&o<=122)return String.fromCodePoint(f.m.a+o-97);if(o>=48&&o<=57&&f.m.d)return String.fromCodePoint(f.m.d+o-48);return c}
+Object.keys(FANCY).forEach(k=>{for(const c of "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"){const v=fChar(k,c);if(v!==c&&!UNF.has(v))UNF.set(v,k==="caps"?c.toLowerCase():c)}});
+const plain=s2=>[...s2].map(c=>UNF.get(c)||c).join("");
+function fancy(s2,k){return s2.split(/(\[[^\]]*\])/).map((p,i)=>i%2?p:(k==="plain"?plain(p):[...plain(p)].map(c=>fChar(k,c)).join(""))).join("")}
+const TAGS=[["B","b"],["I","i"],["U","u"],["S","strike"],["H1","h1"],["Spoiler","spoiler"],["Quote","quote"]];
+document.querySelectorAll(".tbar").forEach(bar=>{
+ const id=bar.dataset.for,tags=!bar.dataset.notags;
+ bar.innerHTML=(tags?TAGS.map(([l,t])=>`<button type="button" data-t="${t}" title="Steam [${t}] tag">${l}</button>`).join("")+`<button type="button" data-t="hr" title="Divider line">—</button>`:"")+
+  `<select aria-label="Fancy text style"><option value="">Fancy text…</option>${Object.entries(FANCY).map(([k,f])=>`<option value="${k}">${f.n}</option>`).join("")}<option value="plain">Normal text</option></select>`;
+ const el=$(id);
+ const sel=()=>{const a=el.selectionStart??0,b=el.selectionEnd??0;return a===b?[0,el.value.length,true]:[a,b,false]};
+ const put=(a,b,txt,keep)=>{el.value=el.value.slice(0,a)+txt+el.value.slice(b);el.focus();if(keep)el.setSelectionRange(a,a+txt.length);else el.setSelectionRange(a+txt.length,a+txt.length);el.dispatchEvent(new Event("input",{bubbles:true}))};
+ bar.addEventListener("click",e=>{const t=e.target.dataset.t;if(!t)return;const a=el.selectionStart,b=el.selectionEnd,mid=el.value.slice(a,b);
+  if(t==="hr")put(a,b,(a&&el.value[a-1]!=="\n"?"\n":"")+"[hr][/hr]\n");else put(a,b,`[${t}]${mid}[/${t}]`,false)});
+ bar.querySelector("select").addEventListener("change",e=>{const k=e.target.value;if(!k)return;const [a,b,all]=sel();put(a,b,fancy(el.value.slice(a,b),k),!all);e.target.value=""});
+});
 
 /* guided tour */
 const card=h=>{const e=[...document.querySelectorAll(".card h2")].find(x=>x.textContent.trim().startsWith(h));return e?e.closest(".card"):null};
