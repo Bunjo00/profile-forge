@@ -13,7 +13,8 @@ A one-page Steam profile designer. Pick a theme, hit randomize or have an AI wri
 - Copy-ready Summary and Info Box text using Steam's formatting tags
 - **Use any AI**: copies a prompt for ChatGPT, Gemini or any other AI, then you paste its answer back
 - Long artwork cutter for the 506 px and 100 px showcase pieces
-- Add-on packs and setup codes to back up and share everything
+- Auto-saves everything (pictures included), named saves, and project files you can download and open again later
+- Add-on packs and setup codes to share
 
 ## Files
 | File | What it is |

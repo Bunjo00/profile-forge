@@ -81,7 +81,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:28px}
 .ad summary{display:flex;align-items:center;justify-content:center;margin-top:10px;list-style:none}
 .ad summary::-webkit-details-marker{display:none}
 .ad[open] summary{border-color:var(--acc);color:var(--acc)}
-#adList{display:grid;gap:6px;margin-top:12px}
+#adList,#svList{display:grid;gap:6px;margin-top:12px}
 .ai{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:4px 4px 4px 12px;font-size:14px}
 .ai span{flex:1;overflow-wrap:anywhere}
 .ai small{color:var(--dim)}
@@ -195,15 +195,28 @@ input[type=range]{width:100%;accent-color:var(--acc);height:28px}
   </section>
 
   <section class="card">
-    <h2>Save &amp; share your setup</h2>
-    <p class="note" style="margin-top:0">Your setup saves automatically in this browser. Copy the code to keep it or send it to a friend, and paste a code to load one. Pictures aren't included in the code.</p>
-    <div class="row" style="margin-top:10px">
-      <button class="btn" id="cfgCopy">Copy setup code</button>
-      <button class="btn" id="cfgLoad">Load a code</button>
-      <button class="btn" id="cfgReset">Reset</button>
+    <h2>My saves</h2>
+    <p class="note" style="margin-top:0">Everything saves automatically in this browser, pictures included. Save named versions to switch between designs. Download a project file to keep a backup or move it to another device, then open it again to keep adjusting.</p>
+    <div class="row" style="margin-top:10px"><input type="text" id="svName" placeholder="Name this design" maxlength="40" style="flex:1;width:auto"><button class="btn pri" id="svAdd">Save</button></div>
+    <div id="svList"></div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn" id="pjDl">Download project file</button>
+      <button class="btn" id="pjUpB">Open project file</button>
+      <input type="file" id="pjUp" accept=".json,application/json" hidden>
     </div>
-    <textarea id="cfgBox" rows="3" placeholder="Paste a setup code here, then press Load a code" style="margin-top:8px" aria-label="Setup code"></textarea>
-    <p class="note" id="cfgNote" aria-live="polite"></p>
+    <p class="note" id="svNote" aria-live="polite"></p>
+    <details class="ad"><summary class="btn">Share as a text code</summary>
+      <div class="mkf">
+        <p class="note">A short code you can paste in a chat. It doesn't include pictures or uploaded fonts.</p>
+        <div class="row" style="margin-top:10px">
+          <button class="btn" id="cfgCopy">Copy setup code</button>
+          <button class="btn" id="cfgLoad">Load a code</button>
+          <button class="btn" id="cfgReset">Start over</button>
+        </div>
+        <textarea id="cfgBox" rows="3" placeholder="Paste a setup code here, then press Load a code" style="margin-top:8px" aria-label="Setup code"></textarea>
+        <p class="note" id="cfgNote" aria-live="polite"></p>
+      </div>
+    </details>
   </section>
 
   <section class="card">
@@ -407,7 +420,11 @@ const quotes=["git gud, stay kind","one more run","gg no re","touch grass? later
 const $=id=>document.getElementById(id);
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const media={avatar:null,background:null,artwork:null};
+const media={avatar:null,background:null,artwork:null},mediaBlob={avatar:null,background:null,artwork:null};
+/* IndexedDB: big storage for pictures and named saves */
+const idb=(()=>{let p=null;const open=()=>p||(p=new Promise((res,rej)=>{try{const r=indexedDB.open("profile-forge",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}));
+ const tx=(mode,fn)=>open().then(db=>new Promise((res,rej)=>{const t=db.transaction("kv",mode),q=fn(t.objectStore("kv"));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)}));
+ return {get:k=>tx("readonly",s=>s.get(k)).catch(()=>undefined),set:(k,v)=>tx("readwrite",s=>v==null?s.delete(k):s.put(v,k)).then(()=>true).catch(()=>false)}})();
 let ti=0;
 const st={sum:"",info:"",tag:""};
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
@@ -493,9 +510,9 @@ $("mDel").onclick=()=>{if(!T[ti].custom)return;if($("mDel").dataset.sure!=="1"){
 const drops=[["avatar","Avatar","Square works best"],["background","Background","Big image or GIF"],["artwork","Artwork showcase","Wide pic or GIF, auto-split"]];
 $("drops").innerHTML=drops.map(([k,l,h])=>`<div class="drop" data-k="${k}"><div class="th" id="th_${k}"></div><span><b>${l}</b><br><small style="color:var(--dim)">${h}</small></span><input type="file" accept="image/*" id="f_${k}"><button class="pick" data-p="${k}">Add</button><button class="x" data-x="${k}" aria-label="Remove ${l}">✕</button></div>`).join("");
 $("drops").addEventListener("click",e=>{const p=e.target.dataset.p,x=e.target.dataset.x;if(p)$("f_"+p).click();if(x){setMedia(x,null)}});
-$("drops").addEventListener("change",e=>{const k=e.target.id.slice(2),f=e.target.files[0];if(f)setMedia(k,URL.createObjectURL(f));e.target.value=""});
-["dragover","drop"].forEach(ev=>$("drops").addEventListener(ev,e=>{const d=e.target.closest(".drop");if(!d)return;e.preventDefault();if(ev==="drop"){const f=e.dataTransfer.files[0];if(f&&f.type.startsWith("image/"))setMedia(d.dataset.k,URL.createObjectURL(f))}}));
-function setMedia(k,url){if(media[k]&&media[k].startsWith("blob:")&&media[k]!==url)URL.revokeObjectURL(media[k]);media[k]=url;$("th_"+k).style.backgroundImage=url?`url("${url}")`:"";render()}
+$("drops").addEventListener("change",e=>{const k=e.target.id.slice(2),f=e.target.files[0];if(f)setMedia(k,f);e.target.value=""});
+["dragover","drop"].forEach(ev=>$("drops").addEventListener(ev,e=>{const d=e.target.closest(".drop");if(!d)return;e.preventDefault();if(ev==="drop"){const f=e.dataTransfer.files[0];if(f&&f.type.startsWith("image/"))setMedia(d.dataset.k,f)}}));
+function setMedia(k,blob,persist=true){if(media[k])URL.revokeObjectURL(media[k]);media[k]=blob?URL.createObjectURL(blob):null;mediaBlob[k]=blob||null;if(persist)idb.set("media_"+k,blob||null);$("th_"+k).style.backgroundImage=media[k]?`url("${media[k]}")`:"";render()}
 
 /* effects engine */
 const cv=$("fx"),cx=cv.getContext("2d"),RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -626,9 +643,9 @@ $("cfgLoad").onclick=()=>{
 $("cfgReset").onclick=()=>{cfg=JSON.parse(JSON.stringify(DEF));ti=0;genText();syncCtl();render();$("cfgNote").textContent="Reset to defaults. Your pictures are kept."};
 
 /* artwork cutter */
-let cutImg=null,cutUrl=null;
+let cutImg=null,cutUrl=null,cutBlob=null;
 $("cutPick").onclick=()=>$("cutFile").click();
-$("cutFile").onchange=e=>{const f=e.target.files[0];if(!f)return;if(cutUrl)URL.revokeObjectURL(cutUrl);cutUrl=URL.createObjectURL(f);const im=new Image();im.onload=()=>{cutImg=im;cut()};im.src=cutUrl};
+$("cutFile").onchange=e=>{const f=e.target.files[0];if(!f)return;cutBlob=f;if(cutUrl)URL.revokeObjectURL(cutUrl);cutUrl=URL.createObjectURL(f);const im=new Image();im.onload=()=>{cutImg=im;cut()};im.src=cutUrl};
 $("gap").addEventListener("input",()=>cutImg&&cut());
 function cut(){
  const gap=Math.max(0,+$("gap").value||0),W=506+gap+100,s=W/cutImg.width,H=Math.round(cutImg.height*s);
@@ -636,7 +653,7 @@ function cut(){
  $("cutUse").disabled=false;$("dl1").disabled=$("dl2").disabled=false;
  $("cutNote").textContent=`Cut at ${W}px total width, ${H}px tall.`;
 }
-$("cutUse").onclick=()=>{if(cutUrl){media.artwork=cutUrl;$("th_artwork").style.backgroundImage=`url("${cutUrl}")`;render();$("pv").scrollIntoView({behavior:"smooth"})}};
+$("cutUse").onclick=()=>{if(cutBlob){setMedia("artwork",cutBlob);$("pv").scrollIntoView({behavior:"smooth"})}};
 
 let dls=null;
 async function saveFile(name,blob,note){
@@ -681,8 +698,11 @@ $("eSave").onclick=()=>{const e=eRead();const j=AD.effects.findIndex(x=>x.id===e
 $("eCancel").onclick=()=>{$("adFx").open=false};
 
 /* packs */
-function mergePack(p,site){
+function mergePack(p,site,replace){
  if(!p||typeof p!=="object")return 0;let n=0;
+ if(replace){(Array.isArray(p.effects)?p.effects:[]).forEach(e=>{const j=e&&AD.effects.findIndex(x=>!x.site&&x.id===String(e.id));if(j>=0)AD.effects.splice(j,1)});
+  (Array.isArray(p.themes)?p.themes:[]).forEach(c=>{const j=c&&T.findIndex((t,i)=>i>=NB&&!t.site&&t.n===c.n);if(j>=0)T.splice(j,1)});
+  (Array.isArray(p.fonts)?p.fonts:[]).forEach(f=>{const j=f&&AD.fonts.findIndex(x=>!x.site&&f.data&&x.name===f.name);if(j>=0)AD.fonts.splice(j,1)})}
  (Array.isArray(p.fonts)?p.fonts:[]).forEach(f=>{if(f&&okName(f.name)&&!AD.fonts.some(x=>x.name.toLowerCase()===f.name.trim().toLowerCase())){const nf={name:f.name.trim(),data:typeof f.data==="string"&&f.data.startsWith("data:")?f.data:undefined,site:site||undefined};AD.fonts.push(nf);loadFont(nf);n++}});
  (Array.isArray(p.effects)?p.effects:[]).forEach(e=>{if(e&&e.id&&e.name&&!AD.effects.some(x=>x.id===String(e.id))){AD.effects.push({...e,id:String(e.id).replace(/[^\w-]/g,""),name:String(e.name).slice(0,24),img:typeof e.img==="string"&&e.img.startsWith("data:image/")?e.img:null,site:site||undefined});n++}});
  (Array.isArray(p.themes)?p.themes:[]).forEach(c=>{if(c&&c.n&&!T.some(t=>t.n===c.n)){const nt=toT({a:"#ffffff",t:"#ffffff",pan:"#000000",c1:"#222222",c2:"#000000",f:"Inter",fx:"none",...c,img:typeof c.img==="string"&&c.img.startsWith("data:image/")?c.img:null});if(site)nt.site=true;T.push(nt);n++}});
@@ -692,6 +712,42 @@ $("pkSave").onclick=()=>{const pack={type:"profile-forge-pack",version:1,fonts:A
 $("pkLoadB").onclick=()=>$("pkLoad").click();
 $("pkLoad").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(s=>{const n=mergePack(JSON.parse(s),false);$("pkNote").textContent=n?`Added ${n} item${n>1?"s":""}.`:"Nothing new in that pack."}).catch(()=>{$("pkNote").textContent="That file isn't a valid pack."});e.target.value=""};
 fetch("addons.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(p=>{if(p&&mergePack(p,true)){const j=T.findIndex(t=>t.n===wantTn);if(j>=0&&T[ti].n!==wantTn)ti=j;syncCtl();render()}}).catch(()=>{});
+
+/* saves: snapshot of everything, pictures included */
+const toData=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.onerror=()=>r(null);f.readAsDataURL(b)});
+function toBlob(d){try{const [h,b]=d.split(",");const m=(h.match(/data:([^;]+)/)||[])[1]||"application/octet-stream";const bin=atob(b),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:m})}catch(e){return null}}
+function snap(){return {type:"profile-forge-project",version:1,tn:T[ti].n,cfg:JSON.parse(JSON.stringify(cfg)),name:$("name").value,games:$("games").value,vibe:$("vibe").value,level:$("level").value,sum:$("outSum").value,info:$("outInfo").value,tag:st.tag,
+ fonts:AD.fonts.filter(f=>!f.site).map(({site,...f})=>f),effects:AD.effects.filter(e=>!e.site).map(({site,...e})=>e),themes:T.slice(NB).filter(t=>!t.site).map(fromT),media:{...mediaBlob}}}
+function applySnap(o){
+ if(!o||typeof o!=="object")return false;
+ mergePack({fonts:o.fonts,effects:o.effects,themes:o.themes},false,true);
+ ["name","games","vibe","level"].forEach(k=>{if(o[k]!=null)$(k).value=String(o[k])});
+ cfg=Object.assign(JSON.parse(JSON.stringify(DEF)),o.cfg||{},{show:Object.assign({},DEF.show,(o.cfg||{}).show)});
+ const k=T.findIndex(t=>t.n===o.tn);ti=k>=0?k:0;
+ $("outSum").value=String(o.sum||"");$("outInfo").value=String(o.info||"");st.tag=String(o.tag||T[ti].tags[0]);
+ const m=o.media||{};["avatar","background","artwork"].forEach(x=>{let b=m[x];if(typeof b==="string")b=b.startsWith("data:image/")?toBlob(b):null;setMedia(x,b instanceof Blob?b:null)});
+ renderTpls();fillSelects();syncCtl();render();return true}
+let saves=[];
+const when=t=>{const d=new Date(t);return d.toLocaleDateString(undefined,{month:"short",day:"numeric"})+" "+d.toLocaleTimeString(undefined,{hour:"2-digit",minute:"2-digit"})};
+function renderSaves(){$("svList").innerHTML=saves.map((v,i)=>`<div class="ai"><span><b>${esc(v.name)}</b> <small>${esc(when(v.time))}</small></span><button data-sl="${i}">Open</button><button data-sd="${i}">Download</button><button data-sx="${i}" aria-label="Delete ${esc(v.name)}">Delete</button></div>`).join("")}
+async function storeSaves(){const ok=await idb.set("saves",saves);if(!ok)$("svNote").textContent="Couldn't save in this browser (private mode or full storage). Use Download project file instead.";renderSaves()}
+$("svAdd").onclick=()=>{const name=$("svName").value.trim()||($("name").value||"Design")+" – "+when(Date.now());const j=saves.findIndex(v=>v.name===name);const rec={name,time:Date.now(),snap:snap()};
+ if(j>=0)saves[j]=rec;else saves.unshift(rec);$("svName").value="";storeSaves();$("svNote").textContent=j>=0?`Updated "${name}".`:`Saved "${name}".`};
+async function download(o,name){const out={...o,media:{}};for(const [k,b] of Object.entries(o.media||{}))if(b instanceof Blob)out.media[k]=await toData(b);
+ saveFile(name.replace(/[^\w\- ]+/g,"").trim().replace(/\s+/g,"-")+".json",new Blob([JSON.stringify(out)],{type:"application/json"}),$("svNote"))}
+$("svList").addEventListener("click",e=>{const d=e.target.dataset;
+ if(d.sl){applySnap(saves[+d.sl].snap);$("svNote").textContent=`Opened "${saves[+d.sl].name}".`}
+ if(d.sd)download(saves[+d.sd].snap,saves[+d.sd].name||"profile-forge");
+ if(d.sx){const b=e.target;if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Sure?";setTimeout(()=>{b.dataset.sure="";b.textContent="Delete"},3000);return}saves.splice(+d.sx,1);storeSaves()}});
+$("pjDl").onclick=()=>download(snap(),"profile-forge-"+($("name").value||"design"));
+$("pjUpB").onclick=()=>$("pjUp").click();
+$("pjUp").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const o=JSON.parse(t);
+ if(o.type==="profile-forge-pack"&&!o.cfg){const n=mergePack(o,false);$("svNote").textContent=`That's an add-on pack: added ${n} item${n===1?"":"s"}.`;return}
+ if(!applySnap(o))throw 0;$("svNote").textContent=`Opened ${f.name}. Press Save to keep it in My saves.`;$("svName").value=String(o.name||"").slice(0,40)}).catch(()=>{$("svNote").textContent="That file isn't a Profile Forge project."});e.target.value=""};
+
+/* restore pictures and saves from the last visit */
+Promise.all(["avatar","background","artwork"].map(k=>idb.get("media_"+k).then(b=>{if(b instanceof Blob)setMedia(k,b,false)}))).catch(()=>{});
+idb.get("saves").then(v=>{if(Array.isArray(v)){saves=v;renderSaves()}});
 $("dl1").onclick=()=>save("c1","artwork-main.png");
 $("dl2").onclick=()=>save("c2","artwork-side.png");
 
