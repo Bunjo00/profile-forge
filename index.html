@@ -78,7 +78,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:28px}
 .chips button{min-height:40px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:#0b1220;font-size:14px}
 .chips button[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
 .tbar{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px;align-items:center}
-.tbar button{min-height:36px;min-width:36px;padding:0 8px;border-radius:8px;border:1px solid var(--line);background:#0b1220;font-size:14px}
+.tbar button{min-height:36px;min-width:36px;padding:0 10px;color:var(--ink);border-radius:8px;border:1px solid var(--line);background:#0b1220;font-size:14px}
 .tbar button:hover{border-color:var(--acc)}
 .tbar select{width:auto;min-height:36px;font-size:14px;flex:1;min-width:150px}
 #mk summary::-webkit-details-marker{display:none}
@@ -342,7 +342,7 @@ ol b{color:var(--acc)}
       <h2>Summary (bio) <button class="cp" data-c="outSum">Copy</button></h2>
       <div class="tbar" data-for="outSum"></div>
       <textarea id="outSum" rows="6" aria-label="Summary text"></textarea>
-      <p class="note">Paste into Edit Profile → Summary. Select some text, then use the buttons or Fancy text (with nothing selected, Fancy text changes it all). Steam has no font choice, but fancy text and these tags show up there.</p>
+      <p class="note">How to style: select some words, then click a button. Fancy letters changes the selected words, or everything if nothing is selected. Hover a button to see what it does. Then paste into Edit Profile → Summary.</p>
     </section>
     <section class="card">
       <h2>Info Box text <button class="cp" data-c="outInfo">Copy</button></h2>
@@ -965,11 +965,11 @@ function fChar(st2,c){const f=FANCY[st2];if(f.x&&f.x[c])return f.x[c];const o=c.
 Object.keys(FANCY).forEach(k=>{for(const c of "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"){const v=fChar(k,c);if(v!==c&&!UNF.has(v))UNF.set(v,k==="caps"?c.toLowerCase():c)}});
 const plain=s2=>[...s2].map(c=>UNF.get(c)||c).join("");
 function fancy(s2,k){return s2.split(/(\[[^\]]*\])/).map((p,i)=>i%2?p:(k==="plain"?plain(p):[...plain(p)].map(c=>fChar(k,c)).join(""))).join("")}
-const TAGS=[["B","b"],["I","i"],["U","u"],["S","strike"],["H1","h1"],["Spoiler","spoiler"],["Quote","quote"]];
+const TAGS=[["<b>Bold</b>","b","Make selected text bold"],["<i>Italic</i>","i","Make selected text slanted"],["<u>Underline</u>","u","Underline selected text"],["<s>Strike</s>","strike","Cross out selected text"],["<b style=\"font-size:16px\">Heading</b>","h1","Big title text"],["<span style=\"background:currentColor;border-radius:3px\"><span style=\"color:#0b1220\">Spoiler</span></span>","spoiler","Hidden until someone hovers over it"],["❝ Quote","quote","Put text in a quote box"]];
 document.querySelectorAll(".tbar").forEach(bar=>{
  const id=bar.dataset.for,tags=!bar.dataset.notags;
- bar.innerHTML=(tags?TAGS.map(([l,t])=>`<button type="button" data-t="${t}" title="Steam [${t}] tag">${l}</button>`).join("")+`<button type="button" data-t="hr" title="Divider line">—</button>`:"")+
-  `<select aria-label="Fancy text style"><option value="">Fancy text…</option>${Object.entries(FANCY).map(([k,f])=>`<option value="${k}">${f.n}</option>`).join("")}<option value="plain">Normal text</option></select>`;
+ bar.innerHTML=(tags?TAGS.map(([l,t,d])=>`<button type="button" data-t="${t}" title="${d}" aria-label="${d}">${l}</button>`).join("")+`<button type="button" data-t="hr" title="Add a line across" aria-label="Add a divider line">― Divider</button>`:"")+
+  `<select aria-label="Fancy text style"><option value="">✨ Fancy letters…</option>${Object.entries(FANCY).map(([k,f])=>`<option value="${k}">${f.n}</option>`).join("")}<option value="plain">Normal text</option></select>`;
  const el=$(id);
  const sel=()=>{const a=el.selectionStart??0,b=el.selectionEnd??0;return a===b?[0,el.value.length,true]:[a,b,false]};
  const put=(a,b,txt,keep)=>{el.value=el.value.slice(0,a)+txt+el.value.slice(b);el.focus();if(keep)el.setSelectionRange(a,a+txt.length);else el.setSelectionRange(a+txt.length,a+txt.length);el.dispatchEvent(new Event("input",{bubbles:true}))};
