@@ -136,8 +136,6 @@ input[type=range]{width:100%;accent-color:var(--acc);height:28px}
     <div class="tbar" data-for="name" data-notags="1" style="margin-top:6px"></div>
     <label for="games">Favorite games (comma separated)</label>
     <input type="text" id="games" value="Elden Ring, Hades II, Rocket League">
-    <label for="vibe">Vibe words for the AI</label>
-    <input type="text" id="vibe" value="chill, sarcastic, night owl">
     <label for="level">Level</label>
     <input type="number" id="level" value="42" min="0" max="9999" style="width:120px">
     <p id="aiStatus" aria-live="polite"></p>
@@ -146,6 +144,8 @@ input[type=range]{width:100%;accent-color:var(--acc);height:28px}
   <section class="card">
     <h2>Use any AI</h2>
     <p class="note" style="margin-top:0">Works with ChatGPT, Gemini, Copilot or any other AI. Copy the prompt, paste it into the AI, then paste its whole answer below.</p>
+    <label for="vibe">Vibe words: the personality and tone the AI writes in</label>
+    <input type="text" id="vibe" value="chill, sarcastic, night owl" placeholder="e.g. funny, cozy, horror fan">
     <button class="btn pri" id="anyCopy" style="margin-top:10px;width:100%">Copy prompt</button>
     <textarea id="anyIn" rows="4" placeholder="Paste the AI's answer here" style="margin-top:10px" aria-label="AI answer"></textarea>
     <button class="btn" id="anyApply" style="margin-top:8px;width:100%">Apply answer</button>
